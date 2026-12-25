@@ -100,7 +100,9 @@ polygon.consiglio { fill: none; stroke: #c2410c; stroke-width: 5; stroke-dasharr
 
 /* Pagina iniziale */
 .invito { position: relative; z-index: 1; align-self: center; display: grid; gap: 1.3rem; color: var(--smalto); font-size: 1.2rem; }
-@media (min-width: 62.01rem) { #casa .campo { grid-template-columns: minmax(0, 1fr) minmax(24rem, 29rem); gap: 5rem; } }
+/* Il bordo del piatto esce dalla sua colonna: il margine lo lascia respirare. */
+@media (min-width: 62.01rem) { #casa .campo { grid-template-columns: minmax(0, 1fr) minmax(24rem, 33rem); } .invito { padding-left: 5.5rem; } }
+@media (max-width: 62rem) { .invito { order: -1; margin-top: 1.4rem; gap: 1rem; } }
 .invito h2 { font-size: clamp(2.6rem, 4.4vw, 3.9rem); line-height: 1.04; color: inherit; text-shadow: 0 3px 0 var(--manganese); text-wrap: balance; }
 .lastra { max-width: 68rem; margin: 1.5rem auto 0; padding: clamp(1.6rem, 4vw, 2.6rem); }
 .bottone { display: inline-flex; align-items: center; min-height: 2.9rem; padding: 0.4rem 1.3rem 0.5rem; font-weight: 700; font-size: 1.2rem; line-height: 1; text-decoration: none; color: var(--cobalto); background: var(--smalto); border: 2.5px solid var(--cobalto); border-radius: 0.7rem; box-shadow: 0 3px 0 var(--cobalto); }
