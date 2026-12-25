@@ -18,10 +18,8 @@
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { background: var(--cobalto); }
-/* Da solo, il taglio del body passerebbe alla finestra e la tela 3D, che sborda apposta, allargherebbe la pagina sul telefono. */
-html { overflow-x: clip; }
 body {
-  margin: 0; min-height: 100dvh; padding: 0 clamp(0.9rem, 3vw, 3rem) 2.5rem; overflow-x: clip;
+  margin: 0; min-height: 100dvh; padding: 0 clamp(0.9rem, 3vw, 3rem) 2.5rem;
   /* Piastrelle 116x116: quarti di cerchio agli angoli e stella al centro, tono su tono. */
   background: var(--cobalto) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='116' height='116'%3E%3Cg fill='none' stroke='%232443c4' stroke-width='5'%3E%3Cpath d='M0 38A38 38 0 0 0 38 0M78 0a38 38 0 0 0 38 38M116 78a38 38 0 0 0-38 38M38 116A38 38 0 0 0 0 78'/%3E%3C/g%3E%3Cg fill='%232443c4'%3E%3Cpath d='M58 26q5 22 32 32-27 10-32 32-5-22-32-32 27-10 32-32z'/%3E%3Ccircle r='15'/%3E%3Ccircle cx='116' r='15'/%3E%3Ccircle cy='116' r='15'/%3E%3Ccircle cx='116' cy='116' r='15'/%3E%3C/g%3E%3Cpath d='M0 0h116v116' fill='none' stroke='%230f2282' stroke-width='2'/%3E%3C/svg%3E");
 }
@@ -66,13 +64,13 @@ button.principale:hover:not(:disabled) { background: #ffb52e; }
     inset 0 -6px 12px 6px rgb(21 48 168 / 0.12), 0 5px 0 #b9c4e4, 0 16px 30px rgb(8 14 60 / 0.45);
 }
 
-.campo { display: grid; grid-template-columns: minmax(0, 1fr) 24rem; gap: 1rem 2rem; align-items: start; max-width: 92rem; margin: 0 auto; }
-.mare { position: sticky; top: 0; }
-.isola.plastico { position: relative; height: calc(100dvh - 6rem); min-height: 26rem; margin: 0 -1.5rem; cursor: grab; }
+.campo { display: grid; grid-template-columns: minmax(0, 1fr) clamp(20rem, 33vw, 24rem); gap: 1rem; align-items: start; max-width: 92rem; margin: 0 auto; }
+.mare { position: sticky; top: 0; container-type: inline-size; --altezza: max(190px, 100dvh - var(--testata, 6rem) - 0.5rem); }
+.isola.plastico { position: relative; height: min(85cqw, var(--altezza)); cursor: grab; }
 .isola.plastico:active { cursor: grabbing; }
 .plastico canvas { position: absolute; top: 0; left: 0; max-width: none; pointer-events: none; display: block; }
 .strato, .strato svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.isola > svg { display: block; width: 100%; max-height: calc(100dvh - 6.5rem); }
+.isola > svg { display: block; width: 100%; max-height: var(--altezza); }
 
 /* Comandi invisibili sopra il plastico */
 .tasto { fill: transparent; stroke: transparent; stroke-width: 3; stroke-linejoin: round; }
@@ -103,8 +101,10 @@ main, #amico { scroll-margin-top: 100dvh; }
 
 /* Pagina iniziale */
 .invito { position: relative; z-index: 1; align-self: center; display: grid; gap: 1.3rem; color: var(--smalto); font-size: 1.2rem; }
-/* Il bordo del piatto esce dalla sua colonna: il margine lo lascia respirare. */
-@media (min-width: 62.01rem) { #casa .campo { grid-template-columns: minmax(0, 1fr) minmax(24rem, 33rem); } .invito { padding-left: 5.5rem; } }
+@media (min-width: 62.01rem) {
+  #casa .campo { grid-template-columns: minmax(0, 1fr) clamp(21rem, 38vw, 30rem); align-items: center; }
+  #casa .mare { position: static; }
+}
 @media (max-width: 62rem) { .invito { order: -1; margin-top: 1.4rem; gap: 1rem; } }
 .invito h2 { font-size: clamp(2.6rem, 4.4vw, 3.9rem); line-height: 1.04; color: inherit; text-shadow: 0 3px 0 var(--manganese); text-wrap: balance; }
 .lastra { max-width: 68rem; margin: 1.5rem auto 0; padding: clamp(1.6rem, 4vw, 2.6rem); }
@@ -242,6 +242,11 @@ dialog form { margin-top: 1rem; }
 .valore.cobalto text { fill: #fff; }
 .valore.miele circle { fill: var(--miele); }
 
+@media (min-width: 48rem) and (max-width: 76rem) {
+  h1 { font-size: 4.5vw; }
+  nav { gap: 0.25rem; }
+  nav a, nav button { padding-inline: 0.6vw; font-size: clamp(0.82rem, 1.75vw, 1rem); }
+}
 @media (min-width: 62.01rem) and (max-height: 53rem) {
   #gioca .riva { gap: 0.35rem; }
   #gioca .riva::before { display: none; }
@@ -252,8 +257,7 @@ dialog form { margin-top: 1rem; }
 }
 @media (max-width: 62rem) {
   .campo { grid-template-columns: minmax(0, 1fr); }
-  .mare { position: static; }
-  .isola.plastico { height: min(88vw, 70dvh); min-height: 0; margin: 0 -0.9rem; }
+  .mare { position: static; margin-inline: -0.9rem; }
   .riva { max-width: 38rem; width: 100%; margin: 0 auto; }
 }
 @media (max-width: 40rem) {
@@ -284,6 +288,12 @@ dialog form { margin-top: 1rem; }
 @media (max-width: 22rem) {
   #livelli { grid-template-columns: repeat(3, 1fr); }
   #livelli label { font-size: 0.88rem; }
+}
+@media (max-height: 28rem) and (max-width: 48rem) {
+  header { gap: 0.3rem; padding-block: 0.3rem; justify-content: center; }
+  h1 { font-size: 1.6rem; }
+  nav { display: grid; flex: 1 1 16rem; grid-template-columns: repeat(3, 1fr); gap: 0.2rem; }
+  nav a, nav button { font-size: 0.84rem; padding: 0.4rem 0; text-align: center; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

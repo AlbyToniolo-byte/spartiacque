@@ -481,7 +481,7 @@ export function creaPlastico(contenitore: HTMLElement): Plastico {
 
   // --- Camera e proiezione ---
   const camera = new THREE.PerspectiveCamera(28, 1, 1, 80);
-  camera.position.set(0, 0.78, 0.63).setLength(30);
+  camera.position.set(0, 0.78, 0.63).setLength(40);
   const controlli = new OrbitControls(camera, contenitore);
   controlli.enablePan = controlli.enableZoom = false;
   controlli.minPolarAngle = 0.25;
@@ -491,20 +491,36 @@ export function creaPlastico(contenitore: HTMLElement): Plastico {
   // Su un telefono il dito deve poter scorrere la pagina: lì il plastico resta fermo.
   controlli.enabled = matchMedia('(pointer: fine)').matches;
   if (!controlli.enabled) contenitore.style.touchAction = 'pan-y';
-  controlli.addEventListener('change', () => {
+  const tela = new THREE.Vector2();
+  // Il bordo vicino appare più grande per la prospettiva. Misuriamo il profilo proiettato
+  // per centrare tutto il piatto anche quando cambia l'inclinazione.
+  function inquadra(): void {
+    const { x: w, y: h } = tela;
+    if (!w || !h) return;
+    camera.updateMatrixWorld();
+    camera.zoom = 1;
+    camera.aspect = w / h;
+    camera.clearViewOffset();
+    const limiti = new THREE.Box3();
+    const punto = new THREE.Vector3();
+    const vertici = piatto.geometry.getAttribute('position');
+    for (let i = 0; i < vertici.count; i++)
+      limiti.expandByPoint(punto.fromBufferAttribute(vertici, i).project(camera));
+    const { min, max } = limiti;
+    // Le coordinate proiettate vanno da -1 a 1. Lasciamo un margine dell’1% per lato.
+    camera.zoom = (2 * 0.98) / Math.max(max.x - min.x, max.y - min.y);
+    camera.setViewOffset(w, h, 0, -(min.y + max.y) * camera.zoom * h / 4, w, h);
     proietta();
     ridisegna();
-  });
+  }
+  controlli.addEventListener('change', inquadra);
 
-  // La tela è più grande del riquadro: il piatto continua sotto la testata e il pannello invece di essere tagliato.
-  const tela = { x: 0, y: 0, w: 1, h: 1 };
   const proiettati: { el: SVGElement; punti: THREE.Vector3[]; angolo?: number }[] = [];
   const suSchermo = (p: THREE.Vector3): Punto => {
     const q = p.clone().project(camera);
-    return [((q.x + 1) / 2) * tela.w - tela.x, ((1 - q.y) / 2) * tela.h - tela.y];
+    return [((q.x + 1) / 2) * tela.x, ((1 - q.y) / 2) * tela.y];
   };
   function proietta(): void {
-    camera.updateMatrixWorld();
     for (const { el, punti, angolo } of proiettati) {
       const q = punti.map(suSchermo);
       if (el.tagName === 'polygon') el.setAttribute('points', q.map((x) => x.map((n) => n.toFixed(1)).join()).join(' '));
@@ -516,8 +532,10 @@ export function creaPlastico(contenitore: HTMLElement): Plastico {
         if (angolo !== undefined) {
           const a = angolo + controlli.getAzimuthalAngle();
           const r = Math.max(44, Math.hypot(q[1][0] - x, q[1][1] - y));
-          x += r * Math.cos(a);
-          y += r * Math.sin(a);
+          // Sulle coste, anche il bersaglio da 22 px deve restare dentro la tela.
+          const margine = r + 22;
+          x = THREE.MathUtils.clamp(x, margine, tela.x - margine) + r * Math.cos(a);
+          y = THREE.MathUtils.clamp(y, margine, tela.y - margine) + r * Math.sin(a);
         }
         el.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${giro.toFixed(1)})`);
       }
@@ -527,18 +545,9 @@ export function creaPlastico(contenitore: HTMLElement): Plastico {
   function misura(): void {
     const { clientWidth: w, clientHeight: h } = contenitore;
     if (!w || !h) return;
-    Object.assign(tela, { x: w * 0.22, y: 110, w: w * 1.44, h: h + 160 });
-    renderer.setSize(tela.w, tela.h);
-    renderer.domElement.style.translate = `${-tela.x}px ${-tela.y}px`;
-    camera.aspect = w / h;
-    camera.setViewOffset(w, h, -tela.x, -tela.y, tela.w, tela.h);
-    // Il bordo del piatto può uscire dall'inquadratura, l'isola con le sue foci no.
-    const t = Math.tan((camera.fov * Math.PI) / 360);
-    const distanza = Math.max(7.5 / (t * camera.aspect), 7.3 / t);
-    camera.position.setLength(distanza + 1.5);
-    controlli.update();
-    proietta();
-    ridisegna();
+    tela.set(w, h);
+    renderer.setSize(w, h);
+    inquadra();
   }
   new ResizeObserver(misura).observe(contenitore);
 

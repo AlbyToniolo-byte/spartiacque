@@ -20,6 +20,11 @@ import type { Domanda, Risposta } from './worker.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
+// Il menu può andare su più righe. Lasciamo al piatto lo spazio effettivo sotto la testata.
+new ResizeObserver(([voce]) => {
+  document.documentElement.style.setProperty('--testata', `${voce.target.getBoundingClientRect().height}px`);
+}).observe(document.querySelector('header')!);
+
 // La partita è solo la lista delle mosse: annullare e rivedere vogliono dire rigiocarne una parte.
 let storia: Mossa[] = [];
 let umano: Giocatore = 0;
