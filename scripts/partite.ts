@@ -1,7 +1,7 @@
 // Partite automatiche in parallelo, comuni a equilibrio e torneo.
 import { fork } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { esegui, finita, fiumi, mosseLegali, punteggio, statoIniziale, type Mossa } from '../src/gioco/regole.ts';
+import { esegui, finita, fiumi, mosseLegali, punteggio, statoIniziale, vincitore, type Mossa } from '../src/gioco/regole.ts';
 import { creaCaso, scegli } from '../src/ia/caso.ts';
 import { creaAvversario } from './avversario.ts';
 
@@ -17,8 +17,9 @@ export interface Incontro {
 
 export interface Partita {
   aPrimo: boolean;
-  /** Differenza di punti dal punto di vista di a. */
+  /** Differenza di punti dal punto di vista di a, compenso escluso. */
   scarto: number;
+  vinta: boolean;
   mosse: number;
   fiumi: number;
   /** Numero di volte in cui è cambiato chi è in testa. */
@@ -52,7 +53,7 @@ export function giocaCoppia(i: Incontro, k: number): Partita[] {
       if (ora) testa = ora;
     }
     const [p, q] = punteggio(s);
-    return { aPrimo, scarto: aPrimo ? p - q : q - p, mosse: s.mosseFatte, fiumi: fiumi(s).length, sorpassi };
+    return { aPrimo, vinta: (vincitore(s) === 0) === aPrimo, scarto: aPrimo ? p - q : q - p, mosse: s.mosseFatte, fiumi: fiumi(s).length, sorpassi };
   });
 }
 
@@ -75,11 +76,11 @@ export async function giocaIncontro(i: Incontro): Promise<Partita[]> {
 }
 
 /**
- * Percentuale di vittorie di a (patta = mezzo punto) con intervallo al 95%.
+ * Percentuale di vittorie di a con intervallo al 95%.
  * L'unità statistica è la coppia: le due partite con la stessa apertura non sono indipendenti.
  */
 export function riassumi(partite: Partita[]) {
-  const punti = partite.map((p) => (Math.sign(p.scarto) + 1) / 2);
+  const punti = partite.map((p) => Number(p.vinta));
   const coppie = Array.from({ length: punti.length / 2 }, (_, k) => (punti[2 * k] + punti[2 * k + 1]) / 2);
   const n = coppie.length;
   const media = coppie.reduce((x, y) => x + y, 0) / n;
@@ -89,8 +90,6 @@ export function riassumi(partite: Partita[]) {
   return {
     partite: partite.length,
     vinte: punti.filter((x) => x === 1).length,
-    patte: punti.filter((x) => x === 0.5).length,
-    perse: punti.filter((x) => x === 0).length,
     quota: media,
     da: Math.max(0, media - errore),
     a: Math.min(1, media + errore),
@@ -102,5 +101,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url) && process.send) {
   const i: Incontro = JSON.parse(json);
   const mie: [number, Partita[]][] = [];
   for (let k = Number(p); k < i.coppie; k += Number(n)) mie.push([k, giocaCoppia(i, k)]);
-  process.send(mie, () => process.disconnect());
+  process.send(mie, () => process.disconnect!());
 }

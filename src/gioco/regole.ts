@@ -20,6 +20,10 @@ export const VUOTA = -1;
 export const MARE = -1;
 export const MONTE = 18;
 export const AL_MARE = 6;
+/** Senza questo limite tutto confluiva in un solo fiume e l'ultima mossa decideva la partita. */
+export const PORTATA_MASSIMA = 12;
+/** Punti di compenso a chi gioca secondo. Il mezzo punto esclude la patta. Misurato con scripts/equilibrio.ts. */
+export const COMPENSO = 0.5;
 
 /** Coordinate assiali delle 37 caselle, riga per riga. */
 export const COORDINATE: { q: number; r: number }[] = [];
@@ -67,24 +71,56 @@ export function foce(s: Stato, c: number): number {
   return c;
 }
 
-export function legale(s: Stato, m: Mossa): boolean {
-  const c = casellaDi(m);
-  const d = direzioneDi(m);
-  if (!Number.isInteger(m) || c < 0 || c >= CASELLE || c === MONTE || s.padrone[c] !== VUOTA) return false;
-  if (d === AL_MARE) return SULLA_COSTA[c];
-  const n = VICINI[c * 6 + d];
-  // L'acqua non può tornare su se stessa: se il vicino scarica già qui, si chiuderebbe un anello.
-  return n !== MARE && n !== MONTE && foce(s, n) !== c;
+/** Riempiti da rileva(): foce di ogni casella e numero di canali che scaricano in ogni foce. */
+export const foci = new Int8Array(CASELLE);
+export const portata = new Int8Array(CASELLE);
+/** Calcola una volta sola foce di ogni casella e grandezza di ogni fiume, poi ogni mossa si controlla in un passo. */
+export function rileva(s: Stato): void {
+  portata.fill(0);
+  for (let c = 0; c < CASELLE; c++) {
+    foci[c] = foce(s, c);
+    if (s.padrone[c] !== VUOTA) portata[foci[c]]++;
+  }
 }
 
-/** Le mosse sono le stesse per entrambi. Se la lista è vuota la partita è finita. */
+/** Da chiamare dopo rileva(), con c vuota e diversa dal monte. */
+export function possibile(c: number, d: number): boolean {
+  const qui = portata[c] + 1; // il nuovo canale più tutti quelli che già scorrono in c
+  if (d === AL_MARE) return SULLA_COSTA[c] && qui <= PORTATA_MASSIMA;
+  const n = VICINI[c * 6 + d];
+  // Se il vicino scarica già qui si chiuderebbe un anello.
+  return n !== MARE && n !== MONTE && foci[n] !== c && qui + portata[foci[n]] <= PORTATA_MASSIMA;
+}
+
+export function legale(s: Stato, m: Mossa): boolean {
+  const c = casellaDi(m);
+  if (!Number.isInteger(m) || c < 0 || c >= CASELLE || c === MONTE || s.padrone[c] !== VUOTA) return false;
+  rileva(s);
+  return possibile(c, direzioneDi(m));
+}
+
+/**
+ * Le mosse sono le stesse per entrambi. Se la lista è vuota la partita è finita.
+ * Una mossa vietata non torna mai legale, perché i fiumi possono solo crescere.
+ */
 export function mosseLegali(s: Stato): Mossa[] {
+  rileva(s);
   const mosse: Mossa[] = [];
   for (let c = 0; c < CASELLE; c++) {
     if (s.padrone[c] !== VUOTA || c === MONTE) continue;
-    for (let d = 0; d <= AL_MARE; d++) if (legale(s, c * 7 + d)) mosse.push(c * 7 + d);
+    for (let d = 0; d <= AL_MARE; d++) if (possibile(c, d)) mosse.push(c * 7 + d);
   }
   return mosse;
+}
+
+export function finita(s: Stato): boolean {
+  rileva(s);
+  // Si ferma alla prima mossa trovata: la ricerca lo chiede a ogni posizione.
+  for (let c = 0; c < CASELLE; c++) {
+    if (s.padrone[c] !== VUOTA || c === MONTE) continue;
+    for (let d = 0; d <= AL_MARE; d++) if (possibile(c, d)) return false;
+  }
+  return true;
 }
 
 /** Modifica lo stato sul posto: la ricerca prova milioni di mosse e non può copiare ogni volta. */
@@ -112,12 +148,18 @@ export function gioca(s: Stato, m: Mossa): Stato {
   return nuovo;
 }
 
+/**
+ * Chi possiede un fiume con a canali del primo e b del secondo giocatore: la maggioranza e,
+ * in parità, chi ha scavato la foce. Un lago in parità non ha foce e non è di nessuno.
+ */
+const signore = (s: Stato, foceFiume: number, a: number, b: number) =>
+  (a > b ? 0 : b > a ? 1 : s.padrone[foceFiume]) as Giocatore | typeof VUOTA;
+
 export interface Fiume {
   foce: number;
   caselle: number[];
   canali: [number, number];
-  /** Chi ha più canali prende tutto il fiume. In parità non è di nessuno. */
-  signore: Giocatore | null;
+  signore: Giocatore | typeof VUOTA;
 }
 
 export function fiumi(s: Stato): Fiume[] {
@@ -126,47 +168,39 @@ export function fiumi(s: Stato): Fiume[] {
     if (s.padrone[c] === VUOTA) continue;
     const f = foce(s, c);
     let fiume = perFoce.get(f);
-    if (!fiume) perFoce.set(f, (fiume = { foce: f, caselle: [], canali: [0, 0], signore: null }));
+    if (!fiume) perFoce.set(f, (fiume = { foce: f, caselle: [], canali: [0, 0], signore: VUOTA }));
     fiume.caselle.push(c);
     fiume.canali[s.padrone[c]]++;
   }
-  for (const f of perFoce.values())
-    f.signore = f.canali[0] > f.canali[1] ? 0 : f.canali[1] > f.canali[0] ? 1 : null;
+  for (const f of perFoce.values()) f.signore = signore(s, f.foce, ...f.canali);
   return [...perFoce.values()];
 }
 
 const conta = new Int8Array(CASELLE * 2);
-/** Punti [giocatore 0, giocatore 1]: ogni fiume vale il numero dei suoi canali. */
+/** Punti [giocatore 0, giocatore 1] senza compenso: ogni fiume vale il numero dei suoi canali. */
 export function punteggio(s: Stato): [number, number] {
   // Vettore riusato al posto di fiumi(): questa funzione sta nel ciclo più interno della ricerca.
   conta.fill(0);
   for (let c = 0; c < CASELLE; c++) if (s.padrone[c] !== VUOTA) conta[foce(s, c) * 2 + s.padrone[c]]++;
   const punti: [number, number] = [0, 0];
-  for (let i = 0; i < conta.length; i += 2) {
-    const a = conta[i];
-    const b = conta[i + 1];
-    if (a > b) punti[0] += a + b;
-    else if (b > a) punti[1] += a + b;
+  for (let f = 0; f < CASELLE; f++) {
+    const a = conta[f * 2];
+    const b = conta[f * 2 + 1];
+    if (a + b === 0) continue;
+    const chi = signore(s, f, a, b);
+    if (chi !== VUOTA) punti[chi] += a + b;
   }
   return punti;
 }
 
-export function finita(s: Stato): boolean {
-  // Si ferma alla prima mossa trovata: la ricerca lo chiede a ogni posizione.
-  for (let c = 0; c < CASELLE; c++) {
-    if (s.padrone[c] !== VUOTA) continue;
-    for (let d = 0; d <= AL_MARE; d++) if (legale(s, c * 7 + d)) return false;
-  }
-  return true;
-}
-
-/** Vantaggio di chi deve muovere, in punti. A partita finita il segno dice chi ha vinto. */
+/** Vantaggio di chi deve muovere, compenso incluso. Non è mai zero: a fine partita il segno dice chi ha vinto. */
 export function vantaggio(s: Stato): number {
-  const p = punteggio(s);
-  return p[s.turno] - p[1 - s.turno];
+  const [a, b] = punteggio(s);
+  const primo = a - b - COMPENSO;
+  return s.turno === 0 ? primo : -primo;
 }
 
-export function vincitore(s: Stato): Giocatore | null {
+export function vincitore(s: Stato): Giocatore {
   const [a, b] = punteggio(s);
-  return a > b ? 0 : b > a ? 1 : null;
+  return a > b + COMPENSO ? 0 : 1;
 }
