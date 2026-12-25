@@ -1,1 +1,526 @@
-{"seme":0,"coppie":0,"risultati":[]}
+{
+ "seme": 2026,
+ "coppie": 100,
+ "risultati": [
+  {
+   "gruppo": "crescita",
+   "avversari": [
+    "gen:0:1",
+    "greedy"
+   ],
+   "partite": 200,
+   "vinte": 4,
+   "quota": 0.02,
+   "da": 0,
+   "a": 0.04430074578555935,
+   "primo": 0.48
+  },
+  {
+   "gruppo": "crescita",
+   "avversari": [
+    "gen:0:1",
+    "ab:3000"
+   ],
+   "partite": 200,
+   "vinte": 0,
+   "quota": 0,
+   "da": 0,
+   "a": 0.005,
+   "primo": 0.5
+  },
+  {
+   "gruppo": "crescita",
+   "avversari": [
+    "gen:0:1",
+    "mcts:1000"
+   ],
+   "partite": 200,
+   "vinte": 0,
+   "quota": 0,
+   "da": 0,
+   "a": 0.005,
+   "primo": 0.5
+  },
+  {
+   "gruppo": "crescita",
+   "avversari": [
+    "gen:1:1",
+    "greedy"
+   ],
+   "partite": 200,
+   "vinte": 82,
+   "quota": 0.41,
+   "da": 0.3376487392602608,
+   "a": 0.48235126073973916,
+   "primo": 0.52
+  },
+  {
+   "gruppo": "crescita",
+   "avversari": [
+    "gen:1:1",
+    "ab:3000"
+   ],
+   "partite": 200,
+   "vinte": 9,
+   "quota": 0.045,
+   "da": 0.011812897856063181,
+   "a": 0.07818710214393682,
+   "primo": 0.515
+  },
+  {
+   "gruppo": "crescita",
+   "avversari": [
+    "gen:1:1",
+    "mcts:1000"
+   ],
+   "partite": 200,
+   "vinte": 5,
+   "quota": 0.025,
+   "da": 0,
+   "a": 0.05146620552864385,
+   "primo": 0.485
+  },
+  {
+   "gruppo": "crescita",
+   "avversari": [
+    "gen:2:1",
+    "greedy"
+   ],
+   "partite": 200,
+   "vinte": 78,
+   "quota": 0.39,
+   "da": 0.32181031921606373,
+   "a": 0.4581896807839363,
+   "primo": 0.65
+  },
+  {
+   "gruppo": "crescita",
+   "avversari": [
+    "gen:2:1",
+    "ab:3000"
+   ],
+   "partite": 200,
+   "vinte": 20,
+   "quota": 0.1,
+   "da": 0.055602517641838926,
+   "a": 0.14439748235816108,
+   "primo": 0.52
+  },
+  {
+   "gruppo": "crescita",
+   "avversari": [
+    "gen:2:1",
+    "mcts:1000"
+   ],
+   "partite": 200,
+   "vinte": 7,
+   "quota": 0.035,
+   "da": 0.0048696248023282,
+   "a": 0.06513037519767181,
+   "primo": 0.485
+  },
+  {
+   "gruppo": "crescita",
+   "avversari": [
+    "gen:4:1",
+    "greedy"
+   ],
+   "partite": 200,
+   "vinte": 118,
+   "quota": 0.59,
+   "da": 0.5162234594847012,
+   "a": 0.6637765405152988,
+   "primo": 0.47
+  },
+  {
+   "gruppo": "crescita",
+   "avversari": [
+    "gen:4:1",
+    "ab:3000"
+   ],
+   "partite": 200,
+   "vinte": 38,
+   "quota": 0.19,
+   "da": 0.13520463694460916,
+   "a": 0.24479536305539085,
+   "primo": 0.55
+  },
+  {
+   "gruppo": "crescita",
+   "avversari": [
+    "gen:4:1",
+    "mcts:1000"
+   ],
+   "partite": 200,
+   "vinte": 45,
+   "quota": 0.225,
+   "da": 0.16193881666637333,
+   "a": 0.2880611833336267,
+   "primo": 0.495
+  },
+  {
+   "gruppo": "crescita",
+   "avversari": [
+    "gen:8:1",
+    "greedy"
+   ],
+   "partite": 200,
+   "vinte": 183,
+   "quota": 0.915,
+   "da": 0.8680851705324604,
+   "a": 0.9619148294675397,
+   "primo": 0.495
+  },
+  {
+   "gruppo": "crescita",
+   "avversari": [
+    "gen:8:1",
+    "ab:3000"
+   ],
+   "partite": 200,
+   "vinte": 82,
+   "quota": 0.41,
+   "da": 0.34211811296429057,
+   "a": 0.4778818870357094,
+   "primo": 0.58
+  },
+  {
+   "gruppo": "crescita",
+   "avversari": [
+    "gen:8:1",
+    "mcts:1000"
+   ],
+   "partite": 200,
+   "vinte": 123,
+   "quota": 0.615,
+   "da": 0.5463895345628463,
+   "a": 0.6836104654371536,
+   "primo": 0.445
+  },
+  {
+   "gruppo": "crescita",
+   "avversari": [
+    "gen:16:1",
+    "greedy"
+   ],
+   "partite": 200,
+   "vinte": 181,
+   "quota": 0.905,
+   "da": 0.8566292050039908,
+   "a": 0.9533707949960093,
+   "primo": 0.485
+  },
+  {
+   "gruppo": "crescita",
+   "avversari": [
+    "gen:16:1",
+    "ab:3000"
+   ],
+   "partite": 200,
+   "vinte": 105,
+   "quota": 0.525,
+   "da": 0.4512305124038108,
+   "a": 0.5987694875961893,
+   "primo": 0.495
+  },
+  {
+   "gruppo": "crescita",
+   "avversari": [
+    "gen:16:1",
+    "mcts:1000"
+   ],
+   "partite": 200,
+   "vinte": 126,
+   "quota": 0.63,
+   "da": 0.5573039353306474,
+   "a": 0.7026960646693526,
+   "primo": 0.49
+  },
+  {
+   "gruppo": "crescita",
+   "avversari": [
+    "gen:32:1",
+    "greedy"
+   ],
+   "partite": 200,
+   "vinte": 181,
+   "quota": 0.905,
+   "da": 0.8589268255845053,
+   "a": 0.9510731744154948,
+   "primo": 0.545
+  },
+  {
+   "gruppo": "crescita",
+   "avversari": [
+    "gen:32:1",
+    "ab:3000"
+   ],
+   "partite": 200,
+   "vinte": 113,
+   "quota": 0.565,
+   "da": 0.4908366565237908,
+   "a": 0.6391633434762091,
+   "primo": 0.545
+  },
+  {
+   "gruppo": "crescita",
+   "avversari": [
+    "gen:32:1",
+    "mcts:1000"
+   ],
+   "partite": 200,
+   "vinte": 139,
+   "quota": 0.695,
+   "da": 0.626328561181546,
+   "a": 0.7636714388184539,
+   "primo": 0.545
+  },
+  {
+   "gruppo": "crescita",
+   "avversari": [
+    "gen:64:1",
+    "greedy"
+   ],
+   "partite": 200,
+   "vinte": 190,
+   "quota": 0.95,
+   "da": 0.9154518882313791,
+   "a": 0.9845481117686208,
+   "primo": 0.51
+  },
+  {
+   "gruppo": "crescita",
+   "avversari": [
+    "gen:64:1",
+    "ab:3000"
+   ],
+   "partite": 200,
+   "vinte": 120,
+   "quota": 0.6,
+   "da": 0.5296666666666666,
+   "a": 0.6703333333333333,
+   "primo": 0.52
+  },
+  {
+   "gruppo": "crescita",
+   "avversari": [
+    "gen:64:1",
+    "mcts:1000"
+   ],
+   "partite": 200,
+   "vinte": 154,
+   "quota": 0.77,
+   "da": 0.7085570047111981,
+   "a": 0.831442995288802,
+   "primo": 0.49
+  },
+  {
+   "gruppo": "generazioni",
+   "avversari": [
+    "gen:1:1",
+    "gen:0:1"
+   ],
+   "partite": 200,
+   "vinte": 152,
+   "quota": 0.76,
+   "da": 0.6919640282269421,
+   "a": 0.8280359717730579,
+   "primo": 0.56
+  },
+  {
+   "gruppo": "generazioni",
+   "avversari": [
+    "gen:2:1",
+    "gen:1:1"
+   ],
+   "partite": 200,
+   "vinte": 97,
+   "quota": 0.485,
+   "da": 0.4111177523566192,
+   "a": 0.5588822476433808,
+   "primo": 0.615
+  },
+  {
+   "gruppo": "generazioni",
+   "avversari": [
+    "gen:4:1",
+    "gen:2:1"
+   ],
+   "partite": 200,
+   "vinte": 149,
+   "quota": 0.745,
+   "da": 0.6754208683673724,
+   "a": 0.8145791316326276,
+   "primo": 0.525
+  },
+  {
+   "gruppo": "generazioni",
+   "avversari": [
+    "gen:8:1",
+    "gen:4:1"
+   ],
+   "partite": 200,
+   "vinte": 174,
+   "quota": 0.87,
+   "da": 0.8175182693294069,
+   "a": 0.9224817306705931,
+   "primo": 0.46
+  },
+  {
+   "gruppo": "generazioni",
+   "avversari": [
+    "gen:16:1",
+    "gen:8:1"
+   ],
+   "partite": 200,
+   "vinte": 139,
+   "quota": 0.695,
+   "da": 0.6327464296909676,
+   "a": 0.7572535703090323,
+   "primo": 0.505
+  },
+  {
+   "gruppo": "generazioni",
+   "avversari": [
+    "gen:32:1",
+    "gen:16:1"
+   ],
+   "partite": 200,
+   "vinte": 97,
+   "quota": 0.485,
+   "da": 0.4125407987122302,
+   "a": 0.5574592012877697,
+   "primo": 0.465
+  },
+  {
+   "gruppo": "generazioni",
+   "avversari": [
+    "gen:64:1",
+    "gen:32:1"
+   ],
+   "partite": 200,
+   "vinte": 95,
+   "quota": 0.475,
+   "da": 0.4086881625284202,
+   "a": 0.5413118374715797,
+   "primo": 0.565
+  },
+  {
+   "gruppo": "ricerca",
+   "avversari": [
+    "gen:64:3000",
+    "ab:3000"
+   ],
+   "partite": 200,
+   "vinte": 167,
+   "quota": 0.835,
+   "da": 0.7759539627593832,
+   "a": 0.8940460372406167,
+   "primo": 0.495
+  },
+  {
+   "gruppo": "ricerca",
+   "avversari": [
+    "gen:64:3000",
+    "ab:30000"
+   ],
+   "partite": 200,
+   "vinte": 169,
+   "quota": 0.845,
+   "da": 0.7923652830109565,
+   "a": 0.8976347169890434,
+   "primo": 0.505
+  },
+  {
+   "gruppo": "ricerca",
+   "avversari": [
+    "gen:64:3000",
+    "mcts:1000"
+   ],
+   "partite": 200,
+   "vinte": 177,
+   "quota": 0.885,
+   "da": 0.8385506467011983,
+   "a": 0.9314493532988017,
+   "primo": 0.525
+  },
+  {
+   "gruppo": "ricerca",
+   "avversari": [
+    "gen:64:3000",
+    "gen:64:1"
+   ],
+   "partite": 200,
+   "vinte": 174,
+   "quota": 0.87,
+   "da": 0.8155173267749716,
+   "a": 0.9244826732250284,
+   "primo": 0.49
+  },
+  {
+   "gruppo": "livelli",
+   "avversari": [
+    "gen:0:1",
+    "casuale"
+   ],
+   "partite": 200,
+   "vinte": 35,
+   "quota": 0.175,
+   "da": 0.11718863376089952,
+   "a": 0.23281136623910045,
+   "primo": 0.465
+  },
+  {
+   "gruppo": "livelli",
+   "avversari": [
+    "gen:2:1",
+    "gen:0:1"
+   ],
+   "partite": 200,
+   "vinte": 153,
+   "quota": 0.765,
+   "da": 0.7001615271895846,
+   "a": 0.8298384728104155,
+   "primo": 0.555
+  },
+  {
+   "gruppo": "livelli",
+   "avversari": [
+    "gen:16:1",
+    "gen:2:1"
+   ],
+   "partite": 200,
+   "vinte": 197,
+   "quota": 0.985,
+   "da": 0.9631982324162189,
+   "a": 1,
+   "primo": 0.505
+  },
+  {
+   "gruppo": "livelli",
+   "avversari": [
+    "gen:64:1000",
+    "gen:16:1"
+   ],
+   "partite": 200,
+   "vinte": 121,
+   "quota": 0.605,
+   "da": 0.5342300949974808,
+   "a": 0.6757699050025192,
+   "primo": 0.445
+  },
+  {
+   "gruppo": "livelli",
+   "avversari": [
+    "gen:64:20000",
+    "gen:64:1000"
+   ],
+   "partite": 200,
+   "vinte": 162,
+   "quota": 0.81,
+   "da": 0.7514498498054526,
+   "a": 0.8685501501945475,
+   "primo": 0.51
+  }
+ ]
+}

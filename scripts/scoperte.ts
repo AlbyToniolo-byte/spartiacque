@@ -1,5 +1,6 @@
 // Cosa ha capito l'IA? Non lo si chiede alla rete, che sa dare solo un numero: si fanno esperimenti.
-//   vietate   la stessa IA con un'abitudine vietata contro quella libera: se perde, l'abitudine contava
+//   vietate   la stessa IA con un'abitudine vietata contro quella libera, confrontata con un divieto a caso
+//             della stessa ampiezza: se perde di più, l'abitudine contava
 //   scelte    quante volte sceglie ogni tipo di mossa quando è possibile, generazione per generazione
 //   aperture  prima mossa forzata in una zona, poi partita normale
 //   piani     ricette semplici contro il caso e contro l'IA
@@ -27,7 +28,11 @@ const confronta = async (a: string, b: string, coppie: number) => {
 };
 
 const vietate = [];
-for (const tipo of ABITUDINI) vietate.push({ tipo, ...(await confronta(`senza:${tipo}:${ULTIMA}`, `gen:${ULTIMA}:1`, 300)) });
+for (const tipo of ABITUDINI) {
+  const vera = await confronta(`senza:${tipo}:${ULTIMA}`, `gen:${ULTIMA}:1`, 300);
+  const controllo = await confronta(`acaso:${tipo}:${ULTIMA}`, `gen:${ULTIMA}:1`, 300);
+  vietate.push({ tipo, ...vera, controllo });
+}
 const piani = [];
 for (const piano of ['prima-le-foci', 'prima-l-interno', 'greedy'])
   piani.push({ piano, caso: await confronta(piano, 'casuale', 200), ia: await confronta(piano, `gen:${ULTIMA}:1`, 100) });

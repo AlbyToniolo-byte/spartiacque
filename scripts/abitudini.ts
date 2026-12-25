@@ -42,6 +42,14 @@ export const senza = (valuta: Valutazione, vietata: Abitudine): Avversario => (s
   return migliore(s, valuta, (libere.length ? libere : tutte).map((x) => x.m), () => caso() * 1e-6);
 };
 
+/** Controllo: a ogni turno si vietano a caso tante mosse quante ne toglierebbe il divieto vero. Perdere possibilità pesa già di per sé. */
+export const senzaACaso = (valuta: Valutazione, tipo: Abitudine): Avversario => (s, caso) => {
+  const tutte = classifica(s);
+  const tolte = tutte.filter((x) => x.tipi.has(tipo)).length;
+  const mescolate = tutte.map((x) => ({ m: x.m, k: caso() })).sort((a, b) => a.k - b.k).map((x) => x.m);
+  return migliore(s, valuta, tolte < tutte.length ? mescolate.slice(tolte) : mescolate, () => caso() * 1e-6);
+};
+
 export function migliore(s: Stato, valuta: Valutazione, mosse: Mossa[], disturbo: () => number): Mossa {
   let scelta = mosse[0];
   let top = -Infinity;

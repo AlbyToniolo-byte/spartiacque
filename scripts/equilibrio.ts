@@ -10,6 +10,7 @@ const PROVE: [string, string, number, number][] = [
   ['greedy', 'greedy', 1000, 0],
   ['ab:3000', 'ab:3000', 200, 1],
   ['mcts:1000', 'mcts:1000', 60, 0],
+  ['gen:64:1000', 'gen:64:1000', 200, 2],
   ['greedy', 'casuale', 300, 0],
   ['prima-le-foci', 'casuale', 300, 0],
   ['prima-l-interno', 'casuale', 300, 0],

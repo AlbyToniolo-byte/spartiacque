@@ -3,7 +3,7 @@ import { AL_MARE, direzioneDi, mosseLegali } from '../src/gioco/regole.ts';
 import { alfaBeta, casuale, conMcts, conRicerca, greedy, type Avversario } from '../src/ia/avversari.ts';
 import { scegli } from '../src/ia/caso.ts';
 import { valutaCon } from '../src/ia/rete.ts';
-import { senza, type Abitudine } from './abitudini.ts';
+import { senza, senzaACaso, type Abitudine } from './abitudini.ts';
 
 /** Piani fissi, per controllare che una ricetta semplice non basti a vincere. */
 const preferisce = (alMare: boolean): Avversario => (s, caso) => {
@@ -23,6 +23,7 @@ export function creaAvversario(nome: string): Avversario {
     case 'ab': return alfaBeta(Number(x));
     case 'gen': return conRicerca(valutaCon(JSON.parse(readFileSync(fileModello(x), 'utf8')).pesi), Number(y));
     case 'senza': return senza(valutaCon(JSON.parse(readFileSync(fileModello(y), 'utf8')).pesi), x as Abitudine);
+    case 'acaso': return senzaACaso(valutaCon(JSON.parse(readFileSync(fileModello(y), 'utf8')).pesi), x as Abitudine);
     case 'prima-le-foci': return preferisce(true);
     case 'prima-l-interno': return preferisce(false);
     case 'mcts': return conMcts(Number(x));
