@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  AL_MARE, annulla, CASELLE, COMPENSO, COORDINATE, destinazione, DIREZIONI, esegui, fiumi, finita, foce, gioca, GIOCABILI, legale,
+  AL_MARE, annulla, CASELLE, COORDINATE, destinazione, DIREZIONI, esegui, fiumi, finita, foce, gioca, GIOCABILI, legale,
   MONTE, mosseLegali, PORTATA_MASSIMA, punteggio, statoIniziale, SULLA_COSTA, VICINI, vincitore, VUOTA, type Stato,
 } from '../src/gioco/regole.ts';
 import { creaCaso, scegli } from '../src/ia/caso.ts';
@@ -96,7 +96,7 @@ test('5000 partite casuali: finiscono entro 36 mosse, le mosse vietate restano v
     const somma = (g: number) => lista.filter((f) => f.signore === g).reduce((n, f) => n + f.caselle.length, 0);
     assert.deepEqual([a, b], [somma(0), somma(1)]);
     assert.ok(s.mosseFatte <= GIOCABILI && lista.every((f) => f.caselle.length <= PORTATA_MASSIMA));
-    assert.equal(vincitore(s), a > b + COMPENSO ? 0 : 1);
+    assert.equal(vincitore(s), a >= b ? 0 : 1);
   }
 });
 

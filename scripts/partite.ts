@@ -17,7 +17,7 @@ export interface Incontro {
 
 export interface Partita {
   aPrimo: boolean;
-  /** Differenza di punti dal punto di vista di a, compenso escluso. */
+  /** Differenza di punti dal punto di vista di a. */
   scarto: number;
   vinta: boolean;
   mosse: number;

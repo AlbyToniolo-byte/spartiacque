@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Spartiacque</title>
+  <meta name="description" content="Gioco strategico a turni: scava canali, unisci i fiumi e conquista le foci contro un'IA che ha imparato da sola." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%236f9b74' d='M16 1l13 7.5v15L16 31 3 23.5v-15z'/%3E%3Cpath d='M9 6c1 6 7 6 7 12v13M24 8c0 5-8 5-8 10' fill='none' stroke='%230e1b2c' stroke-width='4'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <header>
+    <h1>Spartiacque</h1>
+    <nav aria-label="Pagine">
+      <a href="#gioca">Gioca</a>
+      <a href="#crescita">Come ha imparato</a>
+      <button type="button" id="apri-regole">Regole</button>
+    </nav>
+  </header>
+
+  <main id="gioca">
+    <section class="mare" aria-label="Tabellone">
+      <div id="isola"></div>
+    </section>
+
+    <section class="riva" aria-label="Partita">
+      <div class="punti">
+        <p><span class="goccia scura"></span><span id="nome-0"></span><strong id="punti-0">0</strong></p>
+        <p><span class="goccia chiara"></span><span id="nome-1"></span><strong id="punti-1">0</strong></p>
+        <div class="confluenza" aria-hidden="true"><i id="barra-0"></i><i id="barra-n"></i><i id="barra-1"></i></div>
+      </div>
+      <p id="messaggio" role="status"></p>
+      <p id="anteprima"></p>
+
+      <div class="azioni" id="azioni-partita">
+        <button type="button" id="annulla">Annulla mossa</button>
+        <button type="button" id="analizza" class="principale" hidden>Rivedi la partita</button>
+      </div>
+
+      <div id="analisi" hidden>
+        <h2>Come è andata</h2>
+        <p id="analisi-stato"></p>
+        <div id="grafico"></div>
+        <label for="passo">Scorri le mosse</label>
+        <input type="range" id="passo" min="1" value="1" />
+        <p id="passo-testo" aria-live="polite"></p>
+        <div id="occasioni"></div>
+      </div>
+
+      <form id="nuova">
+        <fieldset>
+          <legend>Avversario</legend>
+          <div id="livelli"></div>
+        </fieldset>
+        <fieldset class="colori">
+          <legend>Le tue acque</legend>
+          <label><input type="radio" name="colore" value="0" checked /> Scure, inizi tu</label>
+          <label><input type="radio" name="colore" value="1" /> Chiare, inizia l'IA</label>
+        </fieldset>
+        <button type="submit">Nuova partita</button>
+      </form>
+    </section>
+  </main>
+
+  <main id="crescita" hidden></main>
+
+  <dialog id="regole" aria-labelledby="titolo-regole">
+    <h2 id="titolo-regole">Le regole in un minuto</h2>
+    <ol id="passi"></ol>
+    <p>Da tastiera: frecce per spostarti sull'isola, Invio per scegliere la casella, frecce per girare il canale, Invio per scavare, Esc per tornare indietro.</p>
+    <form method="dialog"><button class="principale">Ho capito</button></form>
+  </dialog>
+
+  <script type="module" src="/src/ui/main.ts"></script>
+</body>
+</html>

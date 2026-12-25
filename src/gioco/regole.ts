@@ -22,8 +22,6 @@ export const MONTE = 18;
 export const AL_MARE = 6;
 /** Senza questo limite tutto confluiva in un solo fiume e l'ultima mossa decideva la partita. */
 export const PORTATA_MASSIMA = 12;
-/** Punti di compenso a chi gioca secondo. Il mezzo punto esclude la patta. Misurato con scripts/equilibrio.ts. */
-export const COMPENSO = 0.5;
 
 /** Coordinate assiali delle 37 caselle, riga per riga. */
 export const COORDINATE: { q: number; r: number }[] = [];
@@ -177,7 +175,7 @@ export function fiumi(s: Stato): Fiume[] {
 }
 
 const conta = new Int8Array(CASELLE * 2);
-/** Punti [giocatore 0, giocatore 1] senza compenso: ogni fiume vale il numero dei suoi canali. */
+/** Punti [giocatore 0, giocatore 1]: ogni fiume vale il numero dei suoi canali. */
 export function punteggio(s: Stato): [number, number] {
   // Vettore riusato al posto di fiumi(): questa funzione sta nel ciclo più interno della ricerca.
   conta.fill(0);
@@ -193,14 +191,17 @@ export function punteggio(s: Stato): [number, number] {
   return punti;
 }
 
-/** Vantaggio di chi deve muovere, compenso incluso. Non è mai zero: a fine partita il segno dice chi ha vinto. */
+/**
+ * Vantaggio di chi deve muovere. A pari punti vince chi ha cominciato: quel mezzo punto evita le patte
+ * (una partita forte su cinque) e, tra le soluzioni misurate, è quella che dà ai due le chance più vicine.
+ */
 export function vantaggio(s: Stato): number {
   const [a, b] = punteggio(s);
-  const primo = a - b - COMPENSO;
+  const primo = a - b + 0.5;
   return s.turno === 0 ? primo : -primo;
 }
 
 export function vincitore(s: Stato): Giocatore {
   const [a, b] = punteggio(s);
-  return a > b + COMPENSO ? 0 : 1;
+  return a >= b ? 0 : 1;
 }

@@ -32,8 +32,8 @@ for (const [a, b, coppie, apertura] of PROVE) {
     `vince ${a} ${pct(r.quota)} [${pct(r.da)}-${pct(r.a)}]`.padEnd(44),
     `chi comincia ${pct(primo)} ±${pct(errore)}`,
     `mosse ${media(p.map((x) => x.mosse)).toFixed(1)}`,
-    // Con quale compenso chi comincia avrebbe vinto metà delle volte?
-    `compenso->${[0.5, 1.5, 2.5, 3.5, 4.5].map((k) => pct(media(p.map((x) => Number((x.aPrimo ? x.scarto : -x.scarto) > k)))).replace('.0', '')).join('/')}`,
+    // Quanto vincerebbe chi comincia se al secondo spettassero k punti in più (oggi k = -0,5)?
+    `con k=-1,5/-0,5/0,5/1,5 ${[-1.5, -0.5, 0.5, 1.5].map((k) => pct(media(p.map((x) => Number((x.aPrimo ? x.scarto : -x.scarto) > k))))).join('/')}`,
     `scarto ${media(p.map((x) => Math.abs(x.scarto))).toFixed(1)}`,
     `fiumi ${media(p.map((x) => x.fiumi)).toFixed(1)}`,
     `sorpassi ${media(p.map((x) => x.sorpassi)).toFixed(1)}`,
