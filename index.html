@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Spartiacque</title>
   <meta name="description" content="Gioco strategico a turni: scava canali, unisci i fiumi e conquista le foci contro un'IA che ha imparato da sola." />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%236f9b74' d='M16 1l13 7.5v15L16 31 3 23.5v-15z'/%3E%3Cpath d='M9 6c1 6 7 6 7 12v13M24 8c0 5-8 5-8 10' fill='none' stroke='%230e1b2c' stroke-width='4'/%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23f6f8f5' d='M16 1l13 7.5v15L16 31 3 23.5v-15z'/%3E%3Cpath d='M9 6c1 6 7 6 7 12v13M24 8c0 5-8 5-8 10' fill='none' stroke='%231530a8' stroke-width='4'/%3E%3C/svg%3E" />
 </head>
 <body>
   <header>
-    <h1>Spartiacque</h1>
+    <h1><a href="#gioca">Spartiacque</a></h1>
     <nav aria-label="Pagine">
       <a href="#gioca">Gioca</a>
       <a href="#diretta">Allenamento dal vivo</a>
@@ -23,7 +23,7 @@
       <div id="isola" class="isola"></div>
     </section>
 
-    <section class="riva" aria-label="Partita">
+    <section class="riva maiolica" aria-label="Partita">
       <div id="punti"></div>
       <p id="messaggio" role="status"></p>
       <p id="anteprima"></p>
@@ -47,20 +47,21 @@
         <fieldset>
           <legend>Avversario</legend>
           <div id="livelli"></div>
+          <p id="livello-testo"></p>
         </fieldset>
         <fieldset class="colori">
-          <legend>Le tue acque</legend>
-          <label><input type="radio" name="colore" value="0" checked /> Scure, inizi tu</label>
-          <label><input type="radio" name="colore" value="1" /> Chiare, inizia l'IA</label>
+          <legend>Il tuo smalto</legend>
+          <label><input type="radio" name="colore" value="0" checked /><span class="goccia cobalto"></span> Cobalto, inizi tu</label>
+          <label><input type="radio" name="colore" value="1" /><span class="goccia miele"></span> Miele, inizia l'IA</label>
         </fieldset>
-        <button type="submit">Nuova partita</button>
+        <button type="submit" class="principale">Nuova partita</button>
       </form>
     </section>
   </main>
 
   <main id="diretta" class="campo" hidden>
     <section class="mare" aria-label="Partita dell'IA contro se stessa"><div id="isola-diretta" class="isola"></div></section>
-    <section class="riva" aria-label="Allenamento">
+    <section class="riva maiolica" aria-label="Allenamento">
       <h2>L'IA gioca contro se stessa</h2>
       <p id="diretta-stato" role="status">Cerco i dati dell'allenamento.</p>
       <div id="diretta-dati" hidden>
@@ -76,12 +77,12 @@
     </section>
   </main>
 
-  <main id="crescita" hidden></main>
+  <main id="crescita" class="maiolica" hidden></main>
 
-  <dialog id="regole" aria-labelledby="titolo-regole">
+  <dialog id="regole" class="maiolica" aria-labelledby="titolo-regole">
     <h2 id="titolo-regole" tabindex="-1" autofocus>Le regole in un minuto</h2>
     <ol id="passi"></ol>
-    <p>Da tastiera: frecce per spostarti sull'isola, Invio per scegliere la casella, frecce per girare il canale, Invio per scavare, Esc per tornare indietro.</p>
+    <p>Da tastiera: frecce per spostarti sull'isola, Invio per scegliere la casella, frecce per girare il canale, Invio per scavare, Esc per tornare indietro. Con il mouse puoi trascinare il piatto per girarlo.</p>
     <form method="dialog"><button class="principale">Ho capito</button></form>
   </dialog>
 

@@ -2,13 +2,16 @@
 // generazione. La pagina non gli chiede nulla, quindi non può rallentarlo. Mostra solo dati reali.
 import type { Diretta } from '../../scripts/allena.ts';
 import { gioca, statoIniziale } from '../gioco/regole.ts';
-import { disegna, nomeMossa, tabella } from './isola.ts';
+import { nomeMossa, tabella } from './isola.ts';
+import { creaTavola } from './tavola.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-const ATTESE = [2500, 1200, 600, 250, 80];
+const ATTESE = [3000, 1700, 1000, 450, 120];
 const numero = (n: number) => n.toLocaleString('it-IT', { useGrouping: 'always' } as Intl.NumberFormatOptions);
 const pct = (x: number) => `${Math.round(100 * x)}%`;
 
+// Si crea alla prima apertura: un secondo contesto WebGL non serve a chi vuole solo giocare.
+let tavola: ReturnType<typeof creaTavola> | null = null;
 let dati: Diretta | null = null;
 let partita: Diretta['campione'] = null;
 let mossa = 0;
@@ -27,7 +30,7 @@ async function leggi(): Promise<void> {
   $('diretta-dati').hidden = !dati;
   if (!dati) {
     $('diretta-stato').textContent = 'L\'allenamento non è ancora partito su questo computer. Avvialo con «npm run allena» e tieni aperta questa pagina.';
-    if (!partita) $('isola-diretta').innerHTML = disegna({ stato: statoIniziale() });
+    if (!partita) tavola!.mostra({ stato: statoIniziale() });
     return;
   }
   const minuti = Math.round((Date.now() - dati.ora) / 60_000);
@@ -36,7 +39,7 @@ async function leggi(): Promise<void> {
   $('diretta-stato').textContent = `${fase} Completate ${dati.gen} generazioni su ${dati.ultima}, ${numero(dati.giocate)} partite giocate.`;
   mostraForza(dati);
   if (!partita && dati.campione) ricomincia();
-  else if (!partita) $('isola-diretta').innerHTML = disegna({ stato: statoIniziale() });
+  else if (!partita) tavola!.mostra({ stato: statoIniziale() });
 }
 
 function mostraForza({ forza, ultima, partiteMisura }: Diretta): void {
@@ -63,7 +66,7 @@ function mostra(): void {
   if (!partita) return;
   const { mosse, aCaso, gen } = partita;
   const s = mosse.slice(0, mossa).reduce(gioca, statoIniziale());
-  $('isola-diretta').innerHTML = disegna({ stato: s, ultima: mosse[mossa - 1] });
+  tavola!.mostra({ stato: s, ultima: mosse[mossa - 1] });
   $('diretta-punti').innerHTML = tabella(s, ['IA', 'IA']);
   $('diretta-mossa').textContent = `Partita vera della generazione ${gen}, mossa ${mossa} di ${mosse.length}.` +
     (mossa ? ` ${nomeMossa(mosse[mossa - 1])}${aCaso[mossa - 1] ? ', a caso per esplorare' : ''}.` : '');
@@ -90,6 +93,7 @@ function programma(): void {
 
 export function apriDiretta(): void {
   chiudiDiretta();
+  tavola ??= creaTavola($('isola-diretta'));
   void leggi();
   lettura = window.setInterval(leggi, 5000);
   programma();

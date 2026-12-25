@@ -1,5 +1,5 @@
-// Disegna l'isola in SVG a partire dallo stato. Non conosce la partita: riceve cosa mostrare
-// e segnala le scelte. Lo usano il tabellone, la revisione e le figure delle regole.
+// Geometria, nomi e comandi dell'isola, più il disegno piatto in SVG: serve alle figure delle regole
+// e al posto del plastico 3D nei browser senza WebGL.
 import {
   AL_MARE, CASELLE, casellaDi, COORDINATE, DIREZIONI, direzioneDi, fiumi, gioca, GIOCABILI, MARE, MONTE, mosseLegali, punteggio,
   VICINI, VUOTA, type Mossa, type Stato,
@@ -7,15 +7,15 @@ import {
 
 const L = 50;
 const APOTEMA = (L * Math.sqrt(3)) / 2;
-type Punto = [number, number];
+export type Punto = [number, number];
 
 const verso = (dq: number, dr: number): Punto => [L * Math.sqrt(3) * (dq + dr / 2), L * 1.5 * dr];
-const CENTRI = COORDINATE.map(({ q, r }) => verso(q, r));
+export const CENTRI = COORDINATE.map(({ q, r }) => verso(q, r));
 /** Mezzo passo in ogni direzione: il punto in cui due caselle si toccano. */
-const LATI = DIREZIONI.map(([q, r]) => verso(q / 2, r / 2));
-const VERTICI: Punto[] = [0, 1, 2, 3, 4, 5].map((i) => [L * Math.sin((i * Math.PI) / 3), -L * Math.cos((i * Math.PI) / 3)]);
+export const LATI = DIREZIONI.map(([q, r]) => verso(q / 2, r / 2));
+export const VERTICI: Punto[] = [0, 1, 2, 3, 4, 5].map((i) => [L * Math.sin((i * Math.PI) / 3), -L * Math.cos((i * Math.PI) / 3)]);
 /** La foce esce dal centro dei lati bagnati: direzione media delle vicine che mancano. */
-const SBOCCHI = CENTRI.map((_, c): Punto => {
+export const SBOCCHI = CENTRI.map((_, c): Punto => {
   const bagnati = LATI.filter((_, d) => VICINI[c * 6 + d] === MARE);
   if (!bagnati.length) return [0, 0];
   const x = bagnati.reduce((s, p) => s + p[0], 0);
@@ -30,7 +30,7 @@ export const nomeCasella = (c: number) => {
   return `${'ABCDEFG'[r + 3]}${q + 4 + Math.min(0, r)}`;
 };
 export const nomeMossa = (m: Mossa) => `${nomeCasella(casellaDi(m))} verso ${NOMI_DIREZIONI[direzioneDi(m)]}`;
-const COLORI = ['scura', 'chiara'];
+const COLORI = ['cobalto', 'miele'];
 
 const esagono = (scala: number) => VERTICI.map(([x, y]) => `${(x * scala).toFixed(1)},${(y * scala).toFixed(1)}`).join(' ');
 const p = ([x, y]: Punto) => `${x.toFixed(1)} ${y.toFixed(1)}`;
@@ -64,12 +64,34 @@ export interface Vista {
   riquadro?: string;
 }
 
-export function disegna({ stato: s, ultima, consiglio, scelta, attiva, riquadro = '-335 -330 670 660' }: Vista): string {
-  const elenco = fiumi(s);
-  const fiumeDi = Array.from({ length: CASELLE }, (_, c) => elenco.find((f) => f.caselle.includes(c)));
-  const acqua = Array(CASELLE).fill(0);
+/** Quanti canali passano in ogni casella, contando il suo. */
+export function portate(s: Stato): number[] {
+  const acqua: number[] = Array(CASELLE).fill(0);
   for (let c = 0; c < CASELLE; c++)
     for (let x = c; x !== MARE && s.padrone[x] !== VUOTA; x = s.verso[x]) acqua[x]++;
+  return acqua;
+}
+
+/** Attributi che rendono una casella un comando, uguali nel disegno piatto e nel plastico. */
+export function descrivi({ stato: s, scelta, attiva }: Vista, c: number, mosse: Mossa[], libere: Set<number>): string {
+  if (!attiva || c === scelta) return '';
+  if (scelta !== undefined) {
+    // Con una casella scelta, la tastiera passa alle frecce, ma il mouse può ancora toccare la vicina
+    // in cui scavare o un'altra casella libera.
+    const versoQui = mosse.find((m) => casellaDi(m) === scelta && direzioneDi(m) !== AL_MARE && VICINI[scelta * 6 + direzioneDi(m)] === c);
+    return versoQui !== undefined ? ` data-mossa="${versoQui}"` : libere.has(c) ? ` data-casella="${c}"` : '';
+  }
+  const f = fiumi(s).find((x) => x.caselle.includes(c));
+  const cosa = c === MONTE ? 'monte'
+    : f ? `canale ${s.padrone[c] ? 'miele' : 'cobalto'}, fiume da ${f.caselle.length}` : libere.has(c) ? 'libera' : 'lago';
+  return ` tabindex="-1" role="button" data-casella="${c}" aria-label="${nomeCasella(c)}, ${cosa}"${libere.has(c) ? '' : ' aria-disabled="true"'}`;
+}
+
+export function disegna({ stato: s, ultima, consiglio, scelta, attiva, riquadro = '-335 -330 670 660' }: Vista): string {
+  const vista = { stato: s, scelta, attiva };
+  const elenco = fiumi(s);
+  const fiumeDi = Array.from({ length: CASELLE }, (_, c) => elenco.find((f) => f.caselle.includes(c)));
+  const acqua = portate(s);
   const mosse = mosseLegali(s);
   const libere = new Set(mosse.map(casellaDi));
 
@@ -82,18 +104,7 @@ export function disegna({ stato: s, ultima, consiglio, scelta, attiva, riquadro 
   for (let c = 0; c < CASELLE; c++) {
     const f = fiumeDi[c];
     const tipo = c === MONTE ? 'monte' : f ? `bacino ${COLORI[f.signore] ?? 'conteso'}` : libere.has(c) ? 'libera' : 'lago';
-    const nome = nomeCasella(c);
-    const descrizione = c === MONTE ? `${nome}, monte`
-      : f ? `${nome}, canale delle acque ${s.padrone[c] ? 'chiare' : 'scure'}, fiume da ${f.caselle.length}`
-      : libere.has(c) ? `${nome}, libera` : `${nome}, lago`;
-    // Con una casella scelta, la tastiera passa alle frecce, ma il mouse può ancora toccare la vicina
-    // in cui scavare o un'altra casella libera.
-    const versoQui = mosse.find((m) => casellaDi(m) === scelta && direzioneDi(m) !== AL_MARE && VICINI[scelta * 6 + direzioneDi(m)] === c);
-    const interattiva = !attiva || c === scelta ? ''
-      : scelta === undefined ? ` tabindex="-1" role="button" data-casella="${c}" aria-label="${descrizione}"${libere.has(c) ? '' : ' aria-disabled="true"'}`
-      : versoQui !== undefined ? ` data-mossa="${versoQui}"`
-      : libere.has(c) ? ` data-casella="${c}"` : '';
-    terra.push(`<g class="casella ${tipo}${c === scelta ? ' scelta' : ''}" transform="translate(${p(CENTRI[c])})"${interattiva}>` +
+    terra.push(`<g class="casella ${tipo}${c === scelta ? ' scelta' : ''}" transform="translate(${p(CENTRI[c])})"${descrivi(vista, c, mosse, libere)}>` +
       `<polygon points="${esagono(1)}"/>${c === MONTE ? '<path class="cresta" d="M-26 17 L-7 -20 L3 -3 L11 -14 L27 17 Z"/><path class="neve" d="M-7 -20 L-14 -6 L-7 -10 L-2 -4 L0 -8 Z"/>' : ''}</g>`);
     if (!f) continue;
     acque.push(`<g class="${ultima !== undefined && casellaDi(ultima) === c ? 'ultima' : ''}" transform="translate(${p(CENTRI[c])})">${canale(s, c, acqua)}</g>`);
@@ -140,8 +151,8 @@ export function tabella(s: Stato, chi: [string, string]): string {
   const [a, b] = punteggio(s);
   const riga = (g: 0 | 1, nome: string, punti: number) =>
     `<p><span class="goccia ${COLORI[g]}"></span><span>${nome}, ${chi[g]}</span><strong>${punti}</strong></p>`;
-  return `<div class="punti">${riga(0, 'Acque scure', a)}${riga(1, 'Acque chiare', b)}
-    <div class="confluenza" aria-hidden="true"><i class="scura" style="flex-grow:${a}"></i><i style="flex-grow:${GIOCABILI - a - b}"></i><i class="chiara" style="flex-grow:${b}"></i></div></div>`;
+  return `<div class="punti">${riga(0, 'Cobalto', a)}${riga(1, 'Miele', b)}
+    <div class="confluenza" aria-hidden="true"><i class="cobalto" style="flex-grow:${a}"></i><i style="flex-grow:${GIOCABILI - a - b}"></i><i class="miele" style="flex-grow:${b}"></i></div></div>`;
 }
 
 /** Profilo dell'isola ingrandito, per i fondali. */
@@ -161,13 +172,25 @@ export interface Ascolto {
 
 /** Mouse, tocco e tastiera. Un solo gruppo di ascoltatori sul contenitore, perché l'SVG viene ridisegnato. */
 export function ascolta(contenitore: HTMLElement, a: Ascolto): void {
-  const elemento = (e: Event) => (e.target as Element).closest<SVGGElement>('[data-casella],[data-mossa]');
+  const elemento = (e: Event) => {
+    // Il plastico cattura il puntatore per poter ruotare, quindi il clic arriva al contenitore:
+    // ciò che è stato davvero toccato si cerca sotto al cursore. Da tastiera non c'è posizione.
+    const sotto = e instanceof MouseEvent && e.type === 'click' && e.detail > 0
+      ? document.elementFromPoint(e.clientX, e.clientY) : e.target as Element;
+    return sotto?.closest<SVGGElement>('[data-casella],[data-mossa]') ?? null;
+  };
   const attiva = (x: SVGGElement | null) => {
     if (x?.dataset.mossa) a.scava(Number(x.dataset.mossa));
     else if (x?.dataset.casella && !x.hasAttribute('aria-disabled')) a.scegli(Number(x.dataset.casella));
     else if (!x) a.scegli(undefined);
   };
-  contenitore.addEventListener('click', (e) => attiva(elemento(e)));
+  let premuto: Punto = [0, 0];
+  contenitore.addEventListener('pointerdown', (e) => (premuto = [e.clientX, e.clientY]), true);
+  contenitore.addEventListener('click', (e) => {
+    // Chi trascina sta girando il piatto, non scegliendo una casella.
+    if (e.detail > 0 && Math.hypot(e.clientX - premuto[0], e.clientY - premuto[1]) > 6) return;
+    attiva(elemento(e));
+  });
   const mostra = (e: Event) => {
     const m = elemento(e)?.dataset.mossa;
     a.anteprima(m ? Number(m) : undefined);

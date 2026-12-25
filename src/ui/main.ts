@@ -1,6 +1,7 @@
-import '@fontsource/alegreya/latin-700-italic.css';
-import '@fontsource/alegreya-sans/latin-400.css';
-import '@fontsource/alegreya-sans/latin-700.css';
+import '@fontsource/grenze-gotisch/latin-600.css';
+import '@fontsource/grenze-gotisch/latin-700.css';
+import '@fontsource/grenze/latin-400.css';
+import '@fontsource/grenze/latin-600.css';
 import './stile.css';
 import {
   finita, gioca, punteggio, statoIniziale, vantaggio, vincitore, type Giocatore, type Mossa,
@@ -10,6 +11,7 @@ import { mostraCrescita } from './crescita.ts';
 import { apriDiretta, chiudiDiretta } from './diretta.ts';
 import { ascolta, disegna, nomeMossa, posizione, tabella } from './isola.ts';
 import { ANALISI, LIVELLI } from './livelli.ts';
+import { creaTavola } from './tavola.ts';
 import type { Domanda, Risposta } from './worker.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -25,6 +27,8 @@ let esiti: Esito[] | null = null;
 let passo = 0;
 
 const statoDopo = (n: number) => storia.slice(0, n).reduce(gioca, statoIniziale());
+
+const tavola = creaTavola($('isola'));
 
 let worker: Worker;
 function avviaWorker(): void {
@@ -98,7 +102,7 @@ function ridisegna(): void {
   const aFuoco = isola.contains(document.activeElement);
   const casellaPrima = (document.activeElement as SVGElement | null)?.dataset?.casella;
   const consiglio = rivede && esiti![passo - 1] && esiti![passo - 1].mossa !== storia[passo - 1] ? esiti![passo - 1].mossa : undefined;
-  isola.innerHTML = disegna({
+  tavola.mostra({
     stato: s,
     ultima: storia[(rivede ? passo : storia.length) - 1],
     consiglio,
@@ -142,7 +146,7 @@ ascolta($('isola'), {
       return;
     }
     const [a, b] = punteggio(gioca(statoDopo(storia.length), m));
-    $('anteprima').textContent = `${nomeMossa(m)}: scure ${a}, chiare ${b}`;
+    $('anteprima').textContent = `${nomeMossa(m)}: cobalto ${a}, miele ${b}`;
   },
 });
 
@@ -156,9 +160,23 @@ $('annulla').onclick = () => {
 
 // --- Nuova partita -------------------------------------------------------------------------------
 
+/** Un albarello, il vaso da farmacia in maiolica: più è pieno, più l'avversario è forte. */
+function vaso(i: number): string {
+  const livello = 71 - i * 11.5;
+  return `<svg viewBox="0 0 60 88" aria-hidden="true"><defs><clipPath id="vaso-${i}"><path d="M14 14 Q19 20 13 27 Q17 48 12 72 Q13 80 20 82 H40 Q47 80 48 72 Q43 48 47 27 Q41 20 46 14 Z"/></clipPath></defs>
+    <g clip-path="url(#vaso-${i})"><rect width="60" height="88" fill="#f6f8f5"/><path class="smalto" d="M0 ${livello} q7.5 -5 15 0 t15 0 t15 0 t15 0 V88 H0 Z"/>
+    <path d="M8 31 H52 M8 34.5 H52 M8 70 H52" stroke="#2f9c7c" stroke-width="1.6"/></g>
+    <path class="contorno" d="M14 14 Q19 20 13 27 Q17 48 12 72 Q13 80 20 82 H40 Q47 80 48 72 Q43 48 47 27 Q41 20 46 14 Z"/><path class="tappo" d="M12 14 Q30 19 48 14 Q46 5 30 4 Q14 5 12 14 Z"/></svg>`;
+}
+
 $('livelli').innerHTML = LIVELLI.map((l, i) =>
-  `<label><input type="radio" name="livello" value="${i}" ${l === livello ? 'checked' : ''} /> <span>${l.nome}</span>
-   <small>generazione ${l.gen}, ${l.budget === 1 ? 'guarda una mossa avanti' : `fino a ${l.budget.toLocaleString('it-IT')} posizioni`}</small></label>`).join('');
+  `<label><input type="radio" name="livello" value="${i}" ${l === livello ? 'checked' : ''} />${vaso(i)}<span>${l.nome}</span></label>`).join('');
+const raccontaLivello = () => {
+  const l = LIVELLI[Number(new FormData($<HTMLFormElement>('nuova')).get('livello'))];
+  $('livello-testo').textContent = `Generazione ${l.gen}, ${l.budget === 1 ? 'guarda una sola mossa avanti' : `esamina fino a ${l.budget.toLocaleString('it-IT')} posizioni`}.`;
+};
+$('livelli').onchange = raccontaLivello;
+raccontaLivello();
 
 $<HTMLFormElement>('nuova').onsubmit = (e) => {
   e.preventDefault();
@@ -276,7 +294,7 @@ const REGOLE: [string, [string, number][]][] = [
     [['F5', 6], ['E5', 1], ['D6', 2], ['E3', 0], ['E4', 0]]],
   ['Un fiume ha al massimo 12 canali e l\'acqua non gira mai in tondo. Una casella senza uscite resta un lago: se le acque che contiene sono pari, non vale per nessuno.',
     [['E6', 3], ['E4', 0], ['D6', 2], ['F5', 4], ['D5', 1], ['F4', 5]]],
-  ['La partita finisce quando non si può più scavare. Ogni fiume vale i suoi canali. A pari punti vince chi ha cominciato, cioè le acque scure.',
+  ['La partita finisce quando non si può più scavare. Ogni fiume vale i suoi canali. A pari punti vince chi ha cominciato, cioè il cobalto.',
     []],
 ];
 

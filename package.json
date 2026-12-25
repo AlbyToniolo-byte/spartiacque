@@ -17,11 +17,13 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.6"
   },
   "dependencies": {
-    "@fontsource/alegreya": "^5.3.1",
-    "@fontsource/alegreya-sans": "^5.3.1"
+    "@fontsource/grenze": "^5.3.1",
+    "@fontsource/grenze-gotisch": "^5.3.1",
+    "three": "^0.188.0"
   }
 }

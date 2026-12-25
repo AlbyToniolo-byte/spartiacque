@@ -7,7 +7,7 @@ export const LIVELLI = [
   { nome: 'Rivolo', gen: 0, budget: 1 },
   { nome: 'Ruscello', gen: 2, budget: 1 },
   { nome: 'Torrente', gen: 16, budget: 1 },
-  { nome: 'Fiume', gen: 16, budget: 1000 },
-  { nome: 'Delta', gen: 16, budget: 20000 },
+  { nome: 'Fiume', gen: 32, budget: 1000 },
+  { nome: 'Delta', gen: 32, budget: 20000 },
 ];
-export const ANALISI = { gen: 16, budget: 6000 };
+export const ANALISI = { gen: 32, budget: 6000 };
