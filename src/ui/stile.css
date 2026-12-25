@@ -114,7 +114,6 @@ main, #amico { scroll-margin-top: 100dvh; }
 .bottone.principale { color: var(--manganese); background: var(--miele); border-color: var(--manganese); box-shadow: 0 3px 0 var(--manganese); }
 .bottone.principale:hover { background: #ffb52e; }
 .invito .bottone:not(.principale) { border-color: var(--manganese); box-shadow: 0 3px 0 var(--manganese); }
-footer { margin: 2rem auto 0; max-width: 68rem; color: var(--smalto); font-size: 0.98rem; }
 
 /* Con un amico */
 #amico, #amico-link { display: grid; gap: 0.7rem; }
