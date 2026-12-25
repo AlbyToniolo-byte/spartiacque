@@ -18,6 +18,8 @@
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { background: var(--cobalto); }
+/* Da solo, il taglio del body passerebbe alla finestra e la tela 3D, che sborda apposta, allargherebbe la pagina sul telefono. */
+html { overflow-x: clip; }
 body {
   margin: 0; min-height: 100dvh; padding: 0 clamp(0.9rem, 3vw, 3rem) 2.5rem; overflow-x: clip;
   /* Piastrelle 116x116: quarti di cerchio agli angoli e stella al centro, tono su tono. */
