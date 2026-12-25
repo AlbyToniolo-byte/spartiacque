@@ -711,7 +711,7 @@ export function creaPlastico(contenitore: HTMLElement): Plastico {
       k.tinta = colore;
     });
 
-    if (passo) dondola();
+    if (passo && !v.quieta) dondola();
 
     // Cordoli lungo i confini fra bacini
     const quanti = [0, 0, 0];

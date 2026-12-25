@@ -1,6 +1,7 @@
 // «Allenamento dal vivo»: legge il file che l'allenamento, un processo a parte, riscrive a ogni
 // generazione. La pagina non gli chiede nulla, quindi non può rallentarlo. Mostra solo dati reali.
 import type { Diretta } from '../../scripts/allena.ts';
+import registrato from '../../modelli/diretta.json';
 import { gioca, statoIniziale } from '../gioco/regole.ts';
 import { nomeMossa, tabella } from './isola.ts';
 import { creaTavola } from './tavola.ts';
@@ -20,7 +21,9 @@ let orologio = 0;
 let lettura = 0;
 
 async function leggi(): Promise<void> {
-  try {
+  // Solo sul computer dell'allenamento il file si aggiorna: sul sito c'è quello dell'ultimo concluso.
+  if (!import.meta.env.DEV) dati = registrato as Diretta;
+  else try {
     const r = await fetch('/allenamento/diretta.json', { cache: 'no-store' });
     // Se il file manca, il server di sviluppo risponde con la pagina HTML.
     dati = r.ok && r.headers.get('content-type')?.includes('json') ? await r.json() : null;
@@ -66,7 +69,7 @@ function mostra(): void {
   if (!partita) return;
   const { mosse, aCaso, gen } = partita;
   const s = mosse.slice(0, mossa).reduce(gioca, statoIniziale());
-  tavola!.mostra({ stato: s, ultima: mosse[mossa - 1] });
+  tavola!.mostra({ quieta: true, stato: s, ultima: mosse[mossa - 1] });
   $('diretta-punti').innerHTML = tabella(s, ['IA', 'IA']);
   $('diretta-mossa').textContent = `Partita vera della generazione ${gen}, mossa ${mossa} di ${mosse.length}.` +
     (mossa ? ` ${nomeMossa(mosse[mossa - 1])}${aCaso[mossa - 1] ? ', a caso per esplorare' : ''}.` : '');

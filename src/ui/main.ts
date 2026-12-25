@@ -7,8 +7,11 @@ import {
   finita, gioca, punteggio, statoIniziale, vantaggio, vincitore, type Giocatore, type Mossa,
 } from '../gioco/regole.ts';
 import type { Esito } from '../ia/ricerca.ts';
+import registrato from '../../modelli/diretta.json';
+import { entra, nuovaStanza, type Legame, type Stanza } from './amico.ts';
 import { mostraCrescita } from './crescita.ts';
 import { apriDiretta, chiudiDiretta } from './diretta.ts';
+import { accetta, coloreDi } from './intesa.ts';
 import { ascolta, disegna, nomeMossa, posizione, tabella } from './isola.ts';
 import { ANALISI, LIVELLI } from './livelli.ts';
 import { creaTavola } from './tavola.ts';
@@ -25,6 +28,12 @@ let pensa = false;
 let richiesta = 0;
 let esiti: Esito[] | null = null;
 let passo = 0;
+/** La partita con un amico, se è aperta quella pagina; `null` vuol dire contro l'IA. */
+let amico: { id: string; ospita: boolean; partita: number; legame: Legame; stanza: Stanza | null } | null = null;
+let inCasa = false;
+const nomeAltro = () => (amico ? 'avversario' : livello.nome);
+/** In una stanza si muove solo quando l'altra persona c'è: altrimenti non si capirebbe chi sta aspettando chi. */
+const bloccata = () => pensa || (amico !== null && (amico.legame !== 'collegati' || statoDopo(storia.length).turno !== umano));
 
 const statoDopo = (n: number) => storia.slice(0, n).reduce(gioca, statoIniziale());
 
@@ -74,15 +83,19 @@ function aggiorna(prima = ''): void {
   const s = statoDopo(storia.length);
   const fine = finita(s);
   scelta = undefined;
-  if (!fine && s.turno !== umano && !pensa) {
+  if (!amico && !fine && s.turno !== umano && !pensa) {
     pensa = true;
     chiestoAlle = performance.now();
     chiedi({ gen: livello.gen, budget: livello.budget });
   }
   $('messaggio').textContent = fine ? testoFine()
+    : amico && amico.legame !== 'collegati' ? 'La partita comincia quando siete collegati tutti e due.'
+    : amico && s.turno !== umano ? `${prima}Tocca all'avversario.`
     : pensa ? `${livello.nome} sta pensando.` : `${prima}Tocca a te: scegli una casella libera.`;
   $<HTMLButtonElement>('annulla').disabled = !storia.some((_, i) => i % 2 === umano);
+  $('annulla').hidden = amico !== null;
   $('analizza').hidden = !fine;
+  mostraAmico();
   ridisegna();
 }
 
@@ -91,10 +104,12 @@ function testoFine(): string {
   const [a, b] = punteggio(s);
   const vince = vincitore(s);
   const come = a === b ? `Pari a ${a}, e a pari punti vince chi ha cominciato.` : `${Math.max(a, b)} a ${Math.min(a, b)}.`;
-  return `${vince === umano ? 'Hai vinto.' : `Ha vinto ${livello.nome}.`} ${come}`;
+  return `${vince === umano ? 'Hai vinto.' : amico ? 'Ha vinto l\'avversario.' : `Ha vinto ${livello.nome}.`} ${come}`;
 }
 
 function ridisegna(): void {
+  // Nella pagina iniziale l'isola è prestata alla partita dimostrativa.
+  if (inCasa) return;
   const rivede = esiti !== null;
   const s = statoDopo(rivede ? passo : storia.length);
   const isola = $('isola');
@@ -107,7 +122,7 @@ function ridisegna(): void {
     ultima: storia[(rivede ? passo : storia.length) - 1],
     consiglio,
     scelta,
-    attiva: !rivede && !pensa && !finita(s),
+    attiva: !rivede && !bloccata() && !finita(s),
   });
   isola.classList.toggle('attesa', pensa);
   const primo = isola.querySelector<SVGElement>('.petalo')
@@ -118,7 +133,7 @@ function ridisegna(): void {
     recuperaFuoco = !primo;
     primo?.focus();
   }
-  $('punti').innerHTML = tabella(s, umano === 0 ? ['tu', livello.nome] : [livello.nome, 'tu']);
+  $('punti').innerHTML = tabella(s, umano === 0 ? ['tu', nomeAltro()] : [nomeAltro(), 'tu']);
 }
 let ultimaScelta = 0;
 // Mentre l'IA pensa non c'è niente da mettere a fuoco: il fuoco torna sull'isola al turno dopo.
@@ -126,7 +141,7 @@ let recuperaFuoco = false;
 
 ascolta($('isola'), {
   scegli(c) {
-    if (esiti || pensa || scelta === c) return;
+    if (esiti || bloccata() || scelta === c) return;
     if (c !== undefined) ultimaScelta = c;
     scelta = c;
     $('messaggio').textContent = c === undefined ? 'Tocca a te: scegli una casella libera.' : 'Ora scegli dove scorre l\'acqua.';
@@ -134,13 +149,14 @@ ascolta($('isola'), {
     ridisegna();
   },
   scava(m) {
-    if (esiti || pensa) return;
+    if (esiti || bloccata()) return;
     storia = [...storia, m];
+    if (amico) salvaEInvia();
     $('anteprima').textContent = '';
     aggiorna();
   },
   anteprima(m) {
-    if (esiti || pensa) return;
+    if (esiti || bloccata()) return;
     if (m === undefined) {
       $('anteprima').textContent = '';
       return;
@@ -191,9 +207,104 @@ $<HTMLFormElement>('nuova').onsubmit = (e) => {
   $('isola').scrollIntoView({ block: 'nearest' });
 };
 
+// --- Con un amico --------------------------------------------------------------------------------
+
+// Vive quanto la scheda: ricaricare la pagina non fa perdere la partita e due schede restano due persone.
+const ricordo = (id: string) => ({
+  leggi: (k: string) => sessionStorage.getItem(`stanza-${id}-${k}`),
+  scrivi: (k: string, v: string) => sessionStorage.setItem(`stanza-${id}-${k}`, v),
+});
+
+function salvaEInvia(): void {
+  const incontro = { partita: amico!.partita, storia };
+  ricordo(amico!.id).scrivi('incontro', JSON.stringify(incontro));
+  amico!.stanza?.invia(incontro);
+}
+
+function mostraAmico(): void {
+  $('amico').hidden = !amico;
+  $('nuova').hidden = amico !== null;
+  if (!amico) return;
+  const { id, ospita, legame } = amico;
+  $('amico-testo').textContent = !id ? 'Crea un link e mandalo a chi vuoi sfidare: appena lo apre si comincia. Inizi tu, con il cobalto.'
+    : legame === 'collegati' ? 'Siete collegati.'
+    : legame === 'pieno' ? 'In questa partita ci sono già due persone. Crea un nuovo link per cominciarne un\'altra.'
+    : legame === 'persi' ? 'L\'altra persona si è scollegata. La aspetto: la partita riprenderà da qui.'
+    : ospita ? 'Aspetto che il tuo amico apra il link. Lascia aperta questa pagina.' : 'Mi collego alla partita. Chi ti ha invitato deve avere la pagina aperta.';
+  $('amico-link').hidden = !(id && ospita && legame === 'attesa');
+  $<HTMLInputElement>('link').value = location.href;
+  $('crea').hidden = Boolean(id) && legame !== 'pieno';
+  $('rivincita').hidden = !(legame === 'collegati' && finita(statoDopo(storia.length)));
+}
+
+/** Entra nella stanza indicata dal link; senza nome mostra solo il pulsante per crearne una. */
+function apriAmico(id: string): void {
+  const r = ricordo(id);
+  const salvato = id ? r.leggi('incontro') : null;
+  const ospita = !id || r.leggi('ospita') === '1';
+  const mia: NonNullable<typeof amico> = { id, ospita, partita: 0, legame: 'attesa', stanza: null };
+  amico = mia;
+  storia = [];
+  if (salvato) ({ partita: mia.partita, storia } = JSON.parse(salvato));
+  umano = coloreDi(ospita, mia.partita);
+  if (!id) return;
+  entra(id, ospita, r, {
+    saluto: () => ({ partita: mia.partita, storia }),
+    legame(x) {
+      if (amico !== mia) return;
+      mia.legame = x;
+      aggiorna();
+    },
+    dato(x) {
+      const nuovo = amico === mia && accetta({ partita: mia.partita, storia }, x, ospita);
+      if (!nuovo) return;
+      chiudiAnalisiInCorso();
+      mia.partita = nuovo.partita;
+      storia = nuovo.storia;
+      umano = coloreDi(ospita, nuovo.partita);
+      r.scrivi('incontro', JSON.stringify(nuovo));
+      aggiorna(storia.length ? `L'avversario ha scavato ${nomeMossa(storia.at(-1)!)}. ` : 'Si ricomincia a colori scambiati. ');
+    },
+  }).then((stanza) => {
+    // Nel frattempo si può aver già cambiato pagina.
+    if (amico === mia) mia.stanza = stanza;
+    else stanza.chiudi();
+  }, () => { $('amico-testo').textContent = 'Non riesco a collegarmi. Controlla la rete e ricarica la pagina.'; });
+}
+
+$('crea').onclick = () => {
+  const id = nuovaStanza();
+  ricordo(id).scrivi('ospita', '1');
+  location.hash = `#amico=${id}`;
+};
+$('rivincita').onclick = () => {
+  chiudiAnalisiInCorso();
+  amico!.partita++;
+  storia = [];
+  umano = coloreDi(amico!.ospita, amico!.partita);
+  salvaEInvia();
+  aggiorna('Si ricomincia a colori scambiati. ');
+};
+$('copia').onclick = async () => {
+  const campo = $<HTMLInputElement>('link');
+  campo.select();
+  try {
+    await navigator.clipboard.writeText(campo.value);
+    $('copia').textContent = 'Copiato';
+    setTimeout(() => { $('copia').textContent = 'Copia il link'; }, 2000);
+  } catch { /* Senza permesso il link resta selezionato e si copia a mano. */ }
+};
+$('condividi').hidden = !navigator.share;
+$('condividi').onclick = () => navigator.share({ title: 'Spartiacque', text: 'Ti sfido a Spartiacque.', url: location.href }).catch(() => {});
+
 // --- Revisione -----------------------------------------------------------------------------------
 
 const rangoPasso = $<HTMLInputElement>('passo');
+
+function chiudiAnalisiInCorso(): void {
+  interrompi();
+  chiudiAnalisi();
+}
 
 function chiudiAnalisi(): void {
   esiti = null;
@@ -250,7 +361,7 @@ function mostraOccasioni(): void {
 function mostraPasso(): void {
   const m = storia[passo - 1];
   const e = esiti![passo - 1];
-  const chi = (passo - 1) % 2 === umano ? 'Tu' : livello.nome;
+  const chi = (passo - 1) % 2 === umano ? 'Tu' : amico ? 'Avversario' : livello.nome;
   $('passo-testo').textContent = `Mossa ${passo}. ${chi}: ${nomeMossa(m)}.` +
     (!e ? '' : e.mossa === m ? ' È la scelta dell\'IA più allenata.' : ` L'IA più allenata avrebbe scavato ${nomeMossa(e.mossa)}, tratteggiata sull'isola.`);
   if (esiti!.length === storia.length) disegnaCurva();
@@ -300,7 +411,7 @@ const REGOLE: [string, [string, number][]][] = [
 ];
 
 function preparaRegole(): void {
-  $('passi').innerHTML = REGOLE.map(([testo, mosse]) =>
+  $('passi').innerHTML = $('passi-casa').innerHTML = REGOLE.map(([testo, mosse]) =>
     `<li>${mosse.length ? disegna({ stato: posizione(statoIniziale(), mosse), riquadro: '-125 -115 420 330' }) : ''}<p>${testo}</p></li>`).join('');
 }
 
@@ -308,21 +419,69 @@ const dialogo = $<HTMLDialogElement>('regole');
 $('apri-regole').onclick = () => dialogo.showModal();
 dialogo.onclose = () => localStorage.setItem('regole-lette', '1');
 
+// --- Pagina iniziale: una partita vera dell'IA contro se stessa, una mossa ogni tanto --------------
+
+const { campione, giocate } = registrato as unknown as { campione: { mosse: Mossa[] }; giocate: number };
+$('casa-ia').textContent = `Nessuno gli ha insegnato una strategia. È partito da mosse senza senso e ha giocato ${giocate.toLocaleString('it-IT', { useGrouping: 'always' } as Intl.NumberFormatOptions)} partite contro se stesso. I cinque livelli sono tappe vere di quel percorso.`;
+let mostrate = 0;
+let orologio = 0;
+function dimostra(): void {
+  clearTimeout(orologio);
+  // Chi preferisce meno movimento vede subito una partita avanzata, ferma.
+  const ferma = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (ferma) mostrate = 24;
+  tavola.mostra({ quieta: true, stato: campione.mosse.slice(0, mostrate).reduce(gioca, statoIniziale()), ultima: campione.mosse[mostrate - 1] });
+  if (ferma) return;
+  const fine = mostrate === campione.mosse.length;
+  orologio = window.setTimeout(() => {
+    mostrate = fine ? 0 : mostrate + 1;
+    dimostra();
+  }, fine ? 5000 : 2200);
+}
+
+// --- Navigazione ---------------------------------------------------------------------------------
+
+let dove = '';
+let controIA: { storia: Mossa[]; umano: Giocatore } = { storia, umano };
 function pagina(): void {
-  const scelta = ['#crescita', '#diretta'].includes(location.hash) ? location.hash : '#gioca';
-  for (const m of document.querySelectorAll('main')) m.hidden = `#${m.id}` !== scelta;
+  const [nome, id = ''] = location.hash.split('=');
+  const scelta = ['#gioca', '#amico', '#crescita', '#diretta'].includes(nome) ? nome : '#casa';
+  const mostrata = scelta === '#amico' ? '#gioca' : scelta;
+  for (const m of document.querySelectorAll('main')) m.hidden = `#${m.id}` !== mostrata;
   for (const a of document.querySelectorAll('nav a')) {
     if (a.getAttribute('href') === scelta) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
+
+  // Uscendo da una partita la si mette da parte: quella contro l'IA in memoria, quella con un amico nel suo ricordo.
+  const eraAmico = amico !== null;
+  if (eraAmico || scelta === '#amico') {
+    chiudiAnalisiInCorso();
+    if (eraAmico) amico!.stanza?.chiudi();
+    else controIA = { storia, umano };
+    amico = null;
+    if (scelta === '#amico') apriAmico(id);
+    else ({ storia, umano } = controIA);
+  }
+
+  inCasa = scelta === '#casa';
+  clearTimeout(orologio);
+  // Una sola isola per due pagine: un secondo contesto WebGL costerebbe memoria.
+  document.querySelector(inCasa ? '#casa .mare' : '#gioca .mare')!.append($('isola'));
+  $('isola').inert = inCasa;
+  if (inCasa) dimostra();
+  if (mostrata === '#gioca') {
+    if (esiti) ridisegna();
+    else aggiorna();
+    if (!localStorage.getItem('regole-lette') && !dialogo.open) dialogo.showModal();
+  }
   if (scelta === '#crescita') mostraCrescita($('crescita'));
   if (scelta === '#diretta') apriDiretta();
   else chiudiDiretta();
+  if (dove && dove !== scelta) scrollTo(0, 0);
+  dove = scelta;
 }
 window.onhashchange = pagina;
 
 preparaRegole();
 pagina();
-aggiorna();
-if (!localStorage.getItem('regole-lette')) dialogo.showModal();
-

@@ -98,6 +98,23 @@ polygon.consiglio { fill: none; stroke: #c2410c; stroke-width: 5; stroke-dasharr
 .riga { pointer-events: none; }
 .riga text { font: 700 18px Overlock, sans-serif; text-anchor: middle; fill: var(--cobalto); stroke: var(--smalto); stroke-width: 5; paint-order: stroke; }
 
+/* Pagina iniziale */
+.invito { position: relative; z-index: 1; align-self: center; display: grid; gap: 1.3rem; color: var(--smalto); font-size: 1.2rem; }
+@media (min-width: 62.01rem) { #casa .campo { grid-template-columns: minmax(0, 1fr) minmax(24rem, 29rem); gap: 5rem; } }
+.invito h2 { font-size: clamp(2.6rem, 4.4vw, 3.9rem); line-height: 1.04; color: inherit; text-shadow: 0 3px 0 var(--manganese); text-wrap: balance; }
+.lastra { max-width: 68rem; margin: 1.5rem auto 0; padding: clamp(1.6rem, 4vw, 2.6rem); }
+.bottone { display: inline-flex; align-items: center; min-height: 2.9rem; padding: 0.4rem 1.3rem 0.5rem; font-weight: 700; font-size: 1.2rem; line-height: 1; text-decoration: none; color: var(--cobalto); background: var(--smalto); border: 2.5px solid var(--cobalto); border-radius: 0.7rem; box-shadow: 0 3px 0 var(--cobalto); }
+.bottone:hover { background: var(--velo); }
+.bottone:active { translate: 0 3px; box-shadow: none; }
+.bottone.principale { color: var(--manganese); background: var(--miele); border-color: var(--manganese); box-shadow: 0 3px 0 var(--manganese); }
+.bottone.principale:hover { background: #ffb52e; }
+.invito .bottone:not(.principale) { border-color: var(--manganese); box-shadow: 0 3px 0 var(--manganese); }
+footer { margin: 2rem auto 0; max-width: 68rem; color: var(--smalto); font-size: 0.98rem; }
+
+/* Con un amico */
+#amico, #amico-link { display: grid; gap: 0.7rem; }
+#link { width: 100%; font: 400 1rem Overlock, sans-serif; color: inherit; background: #fff; border: 2.5px solid var(--cobalto); border-radius: 0.5rem; padding: 0.55rem 0.7rem; }
+
 /* Pannello */
 .riva { position: relative; z-index: 1; display: grid; gap: 0.7rem; }
 .punti { display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.6rem; }
@@ -168,12 +185,12 @@ thead th { border-bottom: 3px double var(--cobalto); }
 /* Regole */
 dialog { width: min(60rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 1.5rem); border: 0; padding: clamp(1.7rem, 4vw, 2.6rem) !important; }
 dialog::backdrop { background: rgb(10 18 80 / 0.7); }
-#passi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem 1.6rem; margin: 1rem 0; padding: 0; list-style-position: inside; }
-#passi li:last-child { grid-column: 1 / -1; }
-#passi li::marker { font: 400 1.4rem 'Berkshire Swash', serif; color: var(--cobalto); }
-#passi li p { display: inline; }
-#passi svg { display: block; width: 100%; margin-bottom: 0.5rem; border-radius: 0.7rem; }
-#passi .fondale, #passi .riga { display: none; }
+.passi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem 1.6rem; margin: 1rem 0; padding: 0; list-style-position: inside; }
+.passi li:last-child { grid-column: 1 / -1; }
+.passi li::marker { font: 400 1.4rem 'Berkshire Swash', serif; color: var(--cobalto); }
+.passi li p { display: inline; }
+.passi svg { display: block; width: 100%; margin-bottom: 0.5rem; border-radius: 0.7rem; }
+.passi .fondale, .passi .riga { display: none; }
 dialog form { margin-top: 1rem; }
 
 /* Disegno piatto: figure delle regole e browser senza WebGL */
@@ -215,7 +232,7 @@ dialog form { margin-top: 1rem; }
   nav a, nav button { padding: 0.5rem 0.65rem; font-size: 1rem; }
   .riga { display: none; }
   .riva { padding: 1.6rem 1.4rem; }
-  #passi { grid-template-columns: 1fr; }
+  .passi { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

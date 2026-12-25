@@ -24,6 +24,7 @@
   "dependencies": {
     "@fontsource/berkshire-swash": "^5.3.1",
     "@fontsource/overlock": "^5.3.1",
+    "peerjs": "^1.5.5",
     "three": "^0.188.0"
   }
 }

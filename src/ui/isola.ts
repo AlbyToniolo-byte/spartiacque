@@ -53,6 +53,8 @@ function canale(s: Stato, c: number, acqua: number[]): string {
 }
 
 export interface Vista {
+  /** Partite che scorrono da sole: senza moto ondoso, che a ogni mossa terrebbe sempre accesa la GPU. */
+  quieta?: boolean;
   stato: Stato;
   /** Ultima mossa, da mettere in risalto. */
   ultima?: Mossa;

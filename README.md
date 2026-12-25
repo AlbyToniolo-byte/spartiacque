@@ -1,6 +1,6 @@
 # Spartiacque
 
-Gioco strategico a turni per due, su un'isola di 37 esagoni. Si gioca nel browser contro un'IA che ha imparato solo giocando contro se stessa. Regole, IA, allenamento e interfaccia sono in TypeScript, senza librerie di gioco o di machine learning. L'unica libreria usata nel gioco è three.js, per il disegno in 3D.
+Gioco strategico a turni per due, su un'isola di 37 esagoni. Si gioca nel browser contro un'IA che ha imparato solo giocando contro se stessa, oppure con un amico tramite un link. Regole, IA, allenamento e interfaccia sono in TypeScript, senza librerie di gioco o di machine learning. Il sito usa due librerie: three.js per il disegno in 3D e PeerJS per collegare due browser.
 
 ## Avvio
 
@@ -61,7 +61,8 @@ src/ia/avversari.ts    casuale, avido, alpha-beta, MCTS con la stessa firma
 scripts/allena.ts      self-play e aggiornamento della rete
 scripts/partite.ts     partite automatiche in parallelo e intervalli di confidenza
 scripts/torneo.ts      torneo; scripts/equilibrio.ts misura le regole
-src/ui/                plastico 3D, partita, diretta, revisione, pagina della crescita, Web Worker
+src/ui/amico.ts        collega due browser; intesa.ts controlla ogni stato ricevuto
+src/ui/                pagina iniziale, plastico 3D, partita, diretta, revisione, pagina della crescita, Web Worker
 modelli/               generazioni salvate e risultati del torneo
 ```
 
@@ -69,7 +70,15 @@ Browser, allenamento, torneo e test importano lo stesso `regole.ts`: non può es
 
 L'isola 3D (`src/ui/plastico.ts`) è tutta generata dal codice: mattonelle, cipressi, case, monte e pittura del piatto. Sopra c'è un SVG trasparente con le caselle proiettate sullo schermo, che riceve mouse, tastiera e lettori di schermo. Si ridisegna solo quando qualcosa si muove. Senza WebGL compare il disegno piatto di `isola.ts`.
 
-La pagina «Allenamento dal vivo» legge ogni 5 secondi `allenamento/diretta.json`, che l'allenamento riscrive a ogni generazione con una partita appena giocata e una misura rapida della forza. Sono processi separati: guardare non rallenta, e con lo stesso seme i pesi restano identici.
+La pagina «Allenamento» legge ogni 5 secondi `allenamento/diretta.json`, che l'allenamento riscrive a ogni generazione con una partita appena giocata e una misura rapida della forza. Sono processi separati: guardare non rallenta, e con lo stesso seme i pesi restano identici.
+
+Nella versione pubblicata quel file non c'è: si vede l'ultimo allenamento concluso, copiato in `modelli/diretta.json`.
+
+### Partita con un amico
+
+Chi crea il link sceglie un nome casuale per la stanza. Il server pubblico di PeerJS serve solo a far incontrare i due browser, poi le mosse passano direttamente fra loro (WebRTC). Ogni messaggio contiene lo stato intero, cioè numero della partita e mosse: dopo una caduta basta rimandarlo. Chi riceve rigioca tutto con `regole.ts` e scarta mosse vietate, stati vecchi e mosse fatte al posto suo.
+
+Limiti: tutti e due devono tenere aperta la pagina, ciascuno può vedere l'indirizzo IP dell'altro e su alcune reti molto chiuse (aziende, università) il collegamento può non riuscire. Il servizio di PeerJS è gratuito e senza garanzie. In questa modalità non si può annullare una mossa.
 
 Per leggere il codice conviene partire da `regole.ts`, poi `ricerca.ts`, `rete.ts` e `allena.ts`. L'idea che regge tutto è la funzione `foce`: segue l'acqua fino in fondo, e due canali con la stessa foce sono lo stesso fiume.
 

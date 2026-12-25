@@ -9,16 +9,38 @@
 </head>
 <body>
   <header>
-    <h1><a href="#gioca"><svg viewBox="0 0 64 60" aria-hidden="true"><path d="M8 34Q22 6 56 12Q50 40 24 42" fill="#2f9c7c" stroke="#2e1a2e" stroke-width="3" stroke-linejoin="round"/><path d="M14 34Q30 20 50 16" fill="none" stroke="#2e1a2e" stroke-width="2"/><path d="M12 38q3-8 14-9q13-1 19 7q5 1 8 5q-4 4-9 5q-7 10-19 8q-11-2-13-16z" fill="#ffd21f" stroke="#2e1a2e" stroke-width="3" stroke-linejoin="round"/><path d="M20 38q4-4 10-4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>Spartiacque</a></h1>
+    <h1><a href="#casa"><svg viewBox="0 0 64 60" aria-hidden="true"><path d="M8 34Q22 6 56 12Q50 40 24 42" fill="#2f9c7c" stroke="#2e1a2e" stroke-width="3" stroke-linejoin="round"/><path d="M14 34Q30 20 50 16" fill="none" stroke="#2e1a2e" stroke-width="2"/><path d="M12 38q3-8 14-9q13-1 19 7q5 1 8 5q-4 4-9 5q-7 10-19 8q-11-2-13-16z" fill="#ffd21f" stroke="#2e1a2e" stroke-width="3" stroke-linejoin="round"/><path d="M20 38q4-4 10-4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>Spartiacque</a></h1>
     <nav aria-label="Pagine">
-      <a href="#gioca">Gioca</a>
-      <a href="#diretta">Allenamento dal vivo</a>
+      <a href="#gioca">Contro l'IA</a>
+      <a href="#amico">Con un amico</a>
+      <a href="#diretta">Allenamento</a>
       <a href="#crescita">Come ha imparato</a>
       <button type="button" id="apri-regole">Regole</button>
     </nav>
   </header>
 
-  <main id="gioca" class="campo">
+  <main id="casa" hidden>
+    <div class="campo">
+      <section class="mare" aria-label="Partita dimostrativa dell'IA contro se stessa"></section>
+      <section class="invito">
+        <h2>Un fiume è di chi lo scava di più</h2>
+        <p>Gioco di strategia per due. Scavate canali su un'isola di maiolica e unite le acque in fiumi: chi ci ha lavorato di più si prende tutto il fiume, canali dell'altro compresi.</p>
+        <div class="azioni"><a class="bottone principale" href="#gioca">Gioca contro l'IA</a><a class="bottone" href="#amico">Sfida un amico</a></div>
+        <p class="nota">Gratis e senza registrarsi.</p>
+      </section>
+    </div>
+    <section class="maiolica lastra">
+      <h2>Si impara in un minuto</h2>
+      <ol id="passi-casa" class="passi"></ol>
+    </section>
+    <section class="maiolica lastra">
+      <h2>L'avversario ha imparato da solo</h2>
+      <p class="intro" id="casa-ia"></p>
+      <div class="azioni"><a class="bottone" href="#crescita">Guarda come è cresciuto</a><a class="bottone" href="#diretta">Segui una sua partita</a></div>
+    </section>
+  </main>
+
+  <main id="gioca" class="campo" hidden>
     <section class="mare" aria-label="Tabellone">
       <div id="isola" class="isola"></div>
     </section>
@@ -43,6 +65,18 @@
         <div id="occasioni"></div>
       </div>
 
+      <div id="amico" hidden>
+        <h2>Sfida un amico</h2>
+        <p id="amico-testo" role="status"></p>
+        <div id="amico-link" hidden>
+          <label for="link">Link da mandare</label>
+          <input id="link" readonly />
+          <div class="azioni"><button type="button" id="copia" class="principale">Copia il link</button><button type="button" id="condividi" hidden>Condividi</button></div>
+        </div>
+        <div class="azioni"><button type="button" id="crea" class="principale">Crea il link</button><button type="button" id="rivincita" class="principale" hidden>Rivincita</button></div>
+        <p class="nota">Le mosse passano direttamente fra i due browser. Per collegarli, ciascuno vede l'indirizzo di rete dell'altro: gioca con persone che conosci.</p>
+      </div>
+
       <form id="nuova">
         <fieldset>
           <legend>Avversario</legend>
@@ -62,7 +96,7 @@
   <main id="diretta" class="campo" hidden>
     <section class="mare" aria-label="Partita dell'IA contro se stessa"><div id="isola-diretta" class="isola"></div></section>
     <section class="riva maiolica" aria-label="Allenamento">
-      <h2>Partita contro se stessa</h2>
+      <h2 id="diretta-titolo">Partita contro se stessa</h2>
       <p id="diretta-stato" role="status">Cerco i dati dell'allenamento.</p>
       <div id="diretta-dati" hidden>
         <div id="diretta-punti"></div>
@@ -79,9 +113,11 @@
 
   <main id="crescita" class="maiolica" hidden></main>
 
+  <footer>Fatto con three.js e PeerJS. Caratteri Berkshire Swash e Overlock.</footer>
+
   <dialog id="regole" class="maiolica" aria-labelledby="titolo-regole">
     <h2 id="titolo-regole" tabindex="-1" autofocus>Le regole in un minuto</h2>
-    <ol id="passi"></ol>
+    <ol id="passi" class="passi"></ol>
     <p>Da tastiera: frecce per spostarti sull'isola, Invio per scegliere la casella, frecce per girare il canale, Invio per scavare, Esc per tornare indietro. Con il mouse puoi trascinare il piatto per girarlo.</p>
     <form method="dialog"><button class="principale">Ho capito</button></form>
   </dialog>
