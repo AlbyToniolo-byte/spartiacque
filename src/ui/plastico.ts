@@ -323,7 +323,7 @@ export function creaPlastico(contenitore: HTMLElement): Plastico {
     camera.setViewOffset(w, h, -tela.x, -tela.y, tela.w, tela.h);
     // Il bordo del piatto può uscire dall'inquadratura, l'isola con le sue foci no.
     const t = Math.tan((camera.fov * Math.PI) / 360);
-    const distanza = Math.max(8.3 / (t * camera.aspect), 7.3 / t);
+    const distanza = Math.max(7.5 / (t * camera.aspect), 7.3 / t);
     camera.position.setLength(distanza + 1.5);
     controlli.update();
     proietta();
@@ -416,6 +416,9 @@ export function creaPlastico(contenitore: HTMLElement): Plastico {
   let prima: Stato | null = null;
 
   function mostra(v: Vista): void {
+    // Una mossa nuova conclude subito le animazioni in corso: a velocità alta si accavallerebbero lasciando colori a metà.
+    for (const a of animazioni) a.passo(1);
+    animazioni = [];
     const { stato: s, ultima, consiglio, scelta, attiva } = v;
     const elenco = fiumi(s);
     const fiumeDi = Array.from({ length: CASELLE }, (_, c) => elenco.find((f) => f.caselle.includes(c)));
@@ -474,8 +477,6 @@ export function creaPlastico(contenitore: HTMLElement): Plastico {
                 x.geometry.setDrawRange(0, Math.floor((x.geometry.index.count * morbido(t)) / 3) * 3);
           }, 420);
       } else {
-        // Se la mossa precedente si sta ancora ribaltando, qui la si porta a posto.
-        k.perno.rotation.x = k.perno.position.y = 0;
         vesti();
         if (!colore.equals(k.tinta)) {
           const da = k.base.material.color.clone();

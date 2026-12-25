@@ -1,6 +1,6 @@
 # Spartiacque
 
-Gioco strategico a turni per due, su un'isola di 37 esagoni. Si gioca nel browser contro un'IA che ha imparato solo giocando contro se stessa. Regole, IA, allenamento e interfaccia sono in TypeScript, senza librerie di gioco o di machine learning.
+Gioco strategico a turni per due, su un'isola di 37 esagoni. Si gioca nel browser contro un'IA che ha imparato solo giocando contro se stessa. Regole, IA, allenamento e interfaccia sono in TypeScript, senza librerie di gioco o di machine learning. L'unica libreria usata nel gioco è three.js, per il disegno in 3D.
 
 ## Avvio
 
@@ -21,7 +21,7 @@ Poi apri <http://localhost:5188>.
 1. A turno si scava un canale in una casella libera e si sceglie dove scorre l'acqua: in una casella vicina oppure, dalla costa, in mare. Il monte al centro non si scava.
 2. I canali che arrivano alla stessa foce sono un solo fiume. Chi ne ha scavati di più prende **tutto** il fiume. In parità lo prende chi ha scavato la foce.
 3. Un fiume ha al massimo 12 canali e l'acqua non può girare in tondo. Una casella senza uscite resta un lago, che raccoglie ciò che ci scorre dentro. Un lago in parità non vale per nessuno.
-4. Quando non si può più scavare, ogni fiume vale i suoi canali. A pari punti vince chi ha cominciato (le acque scure).
+4. Quando non si può più scavare, ogni fiume vale i suoi canali. A pari punti vince chi ha cominciato (il cobalto).
 
 La partita finisce sempre: ogni mossa occupa una casella, quindi le mosse sono al massimo 36.
 
@@ -60,11 +60,15 @@ src/ia/avversari.ts    casuale, avido, alpha-beta, MCTS con la stessa firma
 scripts/allena.ts      self-play e aggiornamento della rete
 scripts/partite.ts     partite automatiche in parallelo e intervalli di confidenza
 scripts/torneo.ts      torneo; scripts/equilibrio.ts misura le regole
-src/ui/                isola in SVG, partita, revisione, pagina della crescita, Web Worker
+src/ui/                plastico 3D, partita, diretta, revisione, pagina della crescita, Web Worker
 modelli/               generazioni salvate e risultati del torneo
 ```
 
 Browser, allenamento, torneo e test importano lo stesso `regole.ts`: non può esserci differenza tra il gioco allenato e quello giocato.
+
+L'isola 3D (`src/ui/plastico.ts`) è tutta generata dal codice: mattonelle, cipressi, case, monte e pittura del piatto. Sopra c'è un SVG trasparente con le caselle proiettate sullo schermo, che riceve mouse, tastiera e lettori di schermo. Si ridisegna solo quando qualcosa si muove. Senza WebGL compare il disegno piatto di `isola.ts`.
+
+La pagina «Allenamento dal vivo» legge ogni 5 secondi `allenamento/diretta.json`, che l'allenamento riscrive a ogni generazione con una partita appena giocata e una misura rapida della forza. Sono processi separati: guardare non rallenta, e con lo stesso seme i pesi restano identici.
 
 Per leggere il codice conviene partire da `regole.ts`, poi `ricerca.ts`, `rete.ts` e `allena.ts`. L'idea che regge tutto è la funzione `foce`: segue l'acqua fino in fondo, e due canali con la stessa foce sono lo stesso fiume.
 
