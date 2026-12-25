@@ -621,6 +621,21 @@ export function creaPlastico(contenitore: HTMLElement): Plastico {
     }
   }
 
+  let ultimaVista: Vista | null = null;
+  function medaglioni({ stato: s, scelta }: Vista): void {
+    const libere = new Set(mosseLegali(s).map(casellaDi));
+    segni.clear();
+    for (const f of fiumi(s)) {
+      if (f.foce === scelta) continue;
+      const sprite = new THREE.Sprite(medaglia(f.signore, f.caselle.length));
+      const aperta = s.padrone[f.foce] === VUOTA;
+      sprite.position.copy(v3(CENTRI[f.foce])).add(aperta ? new THREE.Vector3(0, 0.45, 0) : v3(SBOCCHI[f.foce]).setLength(1.45));
+      if (!aperta) sprite.position.y = PIATTO + 0.35;
+      sprite.scale.setScalar(aperta && libere.has(f.foce) ? 0.6 : 0.82);
+      segni.add(sprite);
+    }
+  }
+
   let prima: Stato | null = null;
 
   function mostra(v: Vista): void {
@@ -719,16 +734,7 @@ export function creaPlastico(contenitore: HTMLElement): Plastico {
       x.instanceMatrix.needsUpdate = true;
     });
 
-    segni.clear();
-    for (const f of elenco) {
-      if (f.foce === scelta) continue;
-      const sprite = new THREE.Sprite(medaglia(f.signore, f.caselle.length));
-      const aperta = s.padrone[f.foce] === VUOTA;
-      sprite.position.copy(v3(CENTRI[f.foce])).add(aperta ? new THREE.Vector3(0, 0.45, 0) : v3(SBOCCHI[f.foce]).setLength(1.45));
-      if (!aperta) sprite.position.y = PIATTO + 0.35;
-      sprite.scale.setScalar(aperta && libere.has(f.foce) ? 0.6 : 0.82);
-      segni.add(sprite);
-    }
+    medaglioni(v);
 
     strato.innerHTML = tasti(v, mosse, libere, consiglio, scelta, attiva);
     proiettati.length = 0;
@@ -750,9 +756,10 @@ export function creaPlastico(contenitore: HTMLElement): Plastico {
   void document.fonts.load('900 74px Overlock').then(() => {
     for (const m of medaglie.values()) m.map!.dispose();
     medaglie.clear();
-    if (ultimaVista) mostra(ultimaVista);
+    // Solo i medaglioni: rifare anche i comandi toglierebbe il fuoco a chi usa la tastiera.
+    if (ultimaVista) medaglioni(ultimaVista);
+    ridisegna();
   });
-  let ultimaVista: Vista | null = null;
   return { strato, mostra: (v) => mostra((ultimaVista = v)) };
 }
 
