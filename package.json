@@ -1,0 +1,23 @@
+{
+  "name": "spartiacque",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "test": "node --test 'test/*.test.ts'",
+    "equilibrio": "node scripts/equilibrio.ts",
+    "allena": "node scripts/allena.ts",
+    "torneo": "node scripts/torneo.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
