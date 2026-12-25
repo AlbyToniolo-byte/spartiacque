@@ -9,7 +9,10 @@ export interface Risposta { id: number; indice: number; esito: Esito }
 
 const file = import.meta.glob<{ pesi: number[] }>('../../modelli/gen-*.json', { import: 'default' });
 
-self.onmessage = async ({ data }: MessageEvent<Domanda>) => {
+// Un errore dentro una funzione asincrona non arriverebbe a worker.onerror e la pagina aspetterebbe per sempre.
+self.onmessage = ({ data }: MessageEvent<Domanda>) => rispondi(data).catch((e) => setTimeout(() => { throw e; }));
+
+async function rispondi(data: Domanda): Promise<void> {
   const { id, storia, gen, budget, seme, tutte } = data;
   const valuta = valutaCon((await file[`../../modelli/gen-${String(gen).padStart(3, '0')}.json`]()).pesi);
   const caso = creaCaso(seme);
@@ -20,4 +23,4 @@ self.onmessage = async ({ data }: MessageEvent<Domanda>) => {
       self.postMessage({ id, indice: i, esito: cerca(s, valuta, budget, caso) } satisfies Risposta);
     if (i < storia.length) esegui(s, storia[i]);
   }
-};
+}

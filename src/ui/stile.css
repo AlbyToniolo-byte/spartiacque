@@ -25,6 +25,8 @@
 body { overflow-x: clip; margin: 0; min-height: 100dvh; padding: 0 clamp(1rem, 3vw, 3rem) 2rem; }
 p { margin: 0; }
 
+/* L'isola sborda di proposito: testata e comandi restano sopra. */
+header, .riva { position: relative; z-index: 1; }
 header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 2rem; padding: 1rem 0 0.5rem; }
 h1, h2 { font-family: Alegreya, Georgia, serif; font-style: italic; font-weight: 700; line-height: 1.1; margin: 0; }
 h1 { font-size: 2.5rem; letter-spacing: -0.01em; }
@@ -42,10 +44,11 @@ button.principale:hover { background: #fff; }
 [tabindex='-1']:focus { outline: none; }
 :focus-visible { outline: 3px solid var(--segnale); outline-offset: 3px; }
 
-#gioca { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; gap: 1rem 3rem; align-items: start; max-width: 80rem; margin: 0 auto; }
-#isola svg { display: block; width: 100%; max-height: calc(100dvh - 6.5rem); overflow: visible; touch-action: manipulation; }
+.campo { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; gap: 1rem 3rem; align-items: start; max-width: 80rem; margin: 0 auto; }
+.isola svg { display: block; width: 100%; max-height: calc(100dvh - 6.5rem); overflow: visible; touch-action: manipulation; }
 
 /* Isola */
+.fondale { pointer-events: none; }
 .fondale.f0 { fill: var(--fondale-1); }
 .fondale.f1 { fill: var(--fondale-2); }
 .fondale.f2 { fill: var(--fondale-3); }
@@ -99,9 +102,9 @@ circle.consiglio { fill: var(--segnale); stroke: none; }
 .goccia.scura { background: var(--scura); }
 .goccia.chiara { background: var(--chiara); }
 .confluenza { display: flex; height: 0.75rem; margin-top: 0.4rem; border-radius: 0.4rem; overflow: hidden; background: var(--fondale-3); }
-.confluenza i { flex: 0 1 0; transition: flex-grow 0.35s; }
-#barra-0 { background: var(--scura); }
-#barra-1 { background: var(--chiara); }
+.confluenza i { flex: 0 1 0; }
+.confluenza .scura { background: var(--scura); }
+.confluenza .chiara { background: var(--chiara); }
 #messaggio { min-height: 2.9em; font-size: 1.1rem; font-weight: 700; }
 #anteprima { min-height: 1.45em; }
 .azioni { display: flex; flex-wrap: wrap; gap: 0.6rem; }
@@ -115,15 +118,20 @@ input { accent-color: var(--chiara); }
 input[type='radio'] { width: 1.05rem; height: 1.05rem; margin: 0; flex: none; translate: 0 0.15rem; }
 input[type='range'] { width: 100%; height: 1.75rem; }
 
+#grafico svg, #diretta-forza svg { display: block; width: 100%; }
 #grafico svg { cursor: pointer; }
 svg text { font-family: inherit; }
-#grafico text, .pannelli text { fill: var(--testo); font-size: 12px; }
+#grafico text, #diretta-forza text, .pannelli text { fill: var(--testo); font-size: 12px; }
 .griglia { stroke: #6fa3b1; stroke-width: 1; opacity: 0.6; }
 .curva { fill: none; stroke: var(--chiara); stroke-width: 2; stroke-linejoin: round; }
 .punto { fill: var(--chiara); stroke: var(--mare); stroke-width: 2; }
 .cursore { stroke: var(--segnale); stroke-width: 1.5; }
 #occasioni ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.5rem; }
 #occasioni button { display: block; min-height: 0; padding: 0.1rem 0; border: 0; text-align: left; text-decoration: underline; text-underline-offset: 0.2em; }
+
+#diretta-dati { display: grid; gap: 0.6rem; }
+#diretta-mossa { min-height: 2.9em; }
+#diretta h3 { margin: 0.25rem 0 0; }
 
 /* Crescita */
 #crescita { max-width: 68rem; margin: 1rem auto; }
@@ -155,8 +163,8 @@ dialog::backdrop { background: rgb(8 24 32 / 0.65); }
 dialog form { margin-top: 1rem; }
 
 @media (max-width: 60rem) {
-  #gioca { grid-template-columns: minmax(0, 1fr); }
-  #isola svg { max-height: 70dvh; }
+  .campo { grid-template-columns: minmax(0, 1fr); }
+  .isola svg { max-height: 70dvh; }
   .riva { max-width: 36rem; width: 100%; margin: 0 auto; }
 }
 @media (max-width: 40rem) {

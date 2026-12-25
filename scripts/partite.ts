@@ -26,9 +26,7 @@ export interface Partita {
   sorpassi: number;
 }
 
-export function giocaCoppia(i: Incontro, k: number): Partita[] {
-  const a = creaAvversario(i.a);
-  const b = creaAvversario(i.b);
+export function giocaCoppia(i: Incontro, k: number, a = creaAvversario(i.a), b = creaAvversario(i.b)): Partita[] {
   // Il seme dipende solo dalla coppia: il risultato non cambia con il numero di processi.
   const seme = i.seme * 100_003 + k;
   const caso = creaCaso(seme);

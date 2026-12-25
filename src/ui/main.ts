@@ -3,16 +3,16 @@ import '@fontsource/alegreya-sans/latin-400.css';
 import '@fontsource/alegreya-sans/latin-700.css';
 import './stile.css';
 import {
-  finita, GIOCABILI, gioca, punteggio, statoIniziale, vantaggio, vincitore, type Giocatore, type Mossa,
+  finita, gioca, punteggio, statoIniziale, vantaggio, vincitore, type Giocatore, type Mossa,
 } from '../gioco/regole.ts';
 import type { Esito } from '../ia/ricerca.ts';
 import { mostraCrescita } from './crescita.ts';
-import { ascolta, disegna, nomeMossa, posizione } from './isola.ts';
+import { apriDiretta, chiudiDiretta } from './diretta.ts';
+import { ascolta, disegna, nomeMossa, posizione, tabella } from './isola.ts';
 import { ANALISI, LIVELLI } from './livelli.ts';
 import type { Domanda, Risposta } from './worker.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-const NOMI = ['Acque scure', 'Acque chiare'];
 
 // La partita è solo la lista delle mosse: annullare e rivedere vogliono dire rigiocarne una parte.
 let storia: Mossa[] = [];
@@ -114,21 +114,11 @@ function ridisegna(): void {
     recuperaFuoco = !primo;
     primo?.focus();
   }
-  mostraPunti(punteggio(s));
+  $('punti').innerHTML = tabella(s, umano === 0 ? ['tu', livello.nome] : [livello.nome, 'tu']);
 }
 let ultimaScelta = 0;
 // Mentre l'IA pensa non c'è niente da mettere a fuoco: il fuoco torna sull'isola al turno dopo.
 let recuperaFuoco = false;
-
-function mostraPunti([a, b]: [number, number]): void {
-  $('punti-0').textContent = String(a);
-  $('punti-1').textContent = String(b);
-  $('nome-0').textContent = `${NOMI[0]}, ${umano === 0 ? 'tu' : livello.nome}`;
-  $('nome-1').textContent = `${NOMI[1]}, ${umano === 1 ? 'tu' : livello.nome}`;
-  $('barra-0').style.flexGrow = String(a);
-  $('barra-n').style.flexGrow = String(GIOCABILI - a - b);
-  $('barra-1').style.flexGrow = String(b);
-}
 
 ascolta($('isola'), {
   scegli(c) {
@@ -300,14 +290,15 @@ $('apri-regole').onclick = () => dialogo.showModal();
 dialogo.onclose = () => localStorage.setItem('regole-lette', '1');
 
 function pagina(): void {
-  const crescita = location.hash === '#crescita';
-  $('gioca').hidden = crescita;
-  $('crescita').hidden = !crescita;
+  const scelta = ['#crescita', '#diretta'].includes(location.hash) ? location.hash : '#gioca';
+  for (const m of document.querySelectorAll('main')) m.hidden = `#${m.id}` !== scelta;
   for (const a of document.querySelectorAll('nav a')) {
-    if (a.getAttribute('href') === (crescita ? '#crescita' : '#gioca')) a.setAttribute('aria-current', 'page');
+    if (a.getAttribute('href') === scelta) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
-  if (crescita) mostraCrescita($('crescita'));
+  if (scelta === '#crescita') mostraCrescita($('crescita'));
+  if (scelta === '#diretta') apriDiretta();
+  else chiudiDiretta();
 }
 window.onhashchange = pagina;
 

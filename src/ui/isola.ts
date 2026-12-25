@@ -1,7 +1,7 @@
 // Disegna l'isola in SVG a partire dallo stato. Non conosce la partita: riceve cosa mostrare
 // e segnala le scelte. Lo usano il tabellone, la revisione e le figure delle regole.
 import {
-  AL_MARE, CASELLE, casellaDi, COORDINATE, DIREZIONI, direzioneDi, fiumi, gioca, MARE, MONTE, mosseLegali,
+  AL_MARE, CASELLE, casellaDi, COORDINATE, DIREZIONI, direzioneDi, fiumi, gioca, GIOCABILI, MARE, MONTE, mosseLegali, punteggio,
   VICINI, VUOTA, type Mossa, type Stato,
 } from '../gioco/regole.ts';
 
@@ -133,6 +133,15 @@ export function disegna({ stato: s, ultima, consiglio, scelta, attiva, riquadro 
   return `<svg viewBox="${riquadro}" role="group" aria-label="Isola, sette righe da A a G">
     ${fondali.join('')}<g aria-hidden="true">${lati.join('')}</g>
     ${terra.join('')}<g class="sopra">${confini.join('')}${acque.join('')}</g><g>${segni.join('')}</g></svg>`;
+}
+
+/** Punteggio e barra in cui le due acque si dividono l'isola. */
+export function tabella(s: Stato, chi: [string, string]): string {
+  const [a, b] = punteggio(s);
+  const riga = (g: 0 | 1, nome: string, punti: number) =>
+    `<p><span class="goccia ${COLORI[g]}"></span><span>${nome}, ${chi[g]}</span><strong>${punti}</strong></p>`;
+  return `<div class="punti">${riga(0, 'Acque scure', a)}${riga(1, 'Acque chiare', b)}
+    <div class="confluenza" aria-hidden="true"><i class="scura" style="flex-grow:${a}"></i><i style="flex-grow:${GIOCABILI - a - b}"></i><i class="chiara" style="flex-grow:${b}"></i></div></div>`;
 }
 
 /** Profilo dell'isola ingrandito, per i fondali. */

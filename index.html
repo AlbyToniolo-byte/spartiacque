@@ -12,22 +12,19 @@
     <h1>Spartiacque</h1>
     <nav aria-label="Pagine">
       <a href="#gioca">Gioca</a>
+      <a href="#diretta">Allenamento dal vivo</a>
       <a href="#crescita">Come ha imparato</a>
       <button type="button" id="apri-regole">Regole</button>
     </nav>
   </header>
 
-  <main id="gioca">
+  <main id="gioca" class="campo">
     <section class="mare" aria-label="Tabellone">
-      <div id="isola"></div>
+      <div id="isola" class="isola"></div>
     </section>
 
     <section class="riva" aria-label="Partita">
-      <div class="punti">
-        <p><span class="goccia scura"></span><span id="nome-0"></span><strong id="punti-0">0</strong></p>
-        <p><span class="goccia chiara"></span><span id="nome-1"></span><strong id="punti-1">0</strong></p>
-        <div class="confluenza" aria-hidden="true"><i id="barra-0"></i><i id="barra-n"></i><i id="barra-1"></i></div>
-      </div>
+      <div id="punti"></div>
       <p id="messaggio" role="status"></p>
       <p id="anteprima"></p>
 
@@ -58,6 +55,24 @@
         </fieldset>
         <button type="submit">Nuova partita</button>
       </form>
+    </section>
+  </main>
+
+  <main id="diretta" class="campo" hidden>
+    <section class="mare" aria-label="Partita dell'IA contro se stessa"><div id="isola-diretta" class="isola"></div></section>
+    <section class="riva" aria-label="Allenamento">
+      <h2>L'IA gioca contro se stessa</h2>
+      <p id="diretta-stato" role="status">Cerco i dati dell'allenamento.</p>
+      <div id="diretta-dati" hidden>
+        <div id="diretta-punti"></div>
+        <p id="diretta-mossa"></p>
+        <div class="azioni"><button type="button" id="pausa" class="principale">Pausa</button><button type="button" id="avanti">Una mossa avanti</button></div>
+        <label for="velocita">Velocità</label>
+        <input type="range" id="velocita" min="0" max="4" value="1" />
+        <h3>Forza dopo ogni generazione</h3>
+        <div id="diretta-forza"></div>
+        <p id="diretta-nota" class="nota"></p>
+      </div>
     </section>
   </main>
 

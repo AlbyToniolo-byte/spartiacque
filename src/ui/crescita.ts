@@ -1,5 +1,5 @@
 // Pagina con i risultati del torneo. Mostra solo numeri misurati, letti da modelli/torneo.json.
-import torneo from '../../modelli/torneo.json';
+import datiTorneo from '../../modelli/torneo.json';
 import { LIVELLI } from './livelli.ts';
 
 const RIVALI = [
@@ -7,7 +7,8 @@ const RIVALI = [
   { id: 'ab:3000', nome: 'Alpha-beta', cosa: 'guarda 3000 posizioni e conta i punti' },
   { id: 'mcts:1000', nome: 'MCTS', cosa: 'prova 1000 partite a caso per mossa' },
 ];
-type Riga = (typeof torneo.risultati)[number];
+interface Riga { gruppo: string; avversari: string[]; quota: number; da: number; a: number }
+const torneo: { coppie: number; risultati: Riga[] } = datiTorneo;
 const pct = (x: number) => `${Math.round(100 * x)}%`;
 const intervallo = (r: Riga) => `da ${pct(r.da)} a ${pct(r.a)}`;
 const generazione = (r: Riga) => Number(r.avversari[0].split(':')[1]);
@@ -34,6 +35,10 @@ function pannello(rivale: (typeof RIVALI)[number]): string {
 
 export function mostraCrescita(dove: HTMLElement): void {
   if (dove.childElementCount) return;
+  if (!torneo.risultati.length) {
+    dove.innerHTML = '<h2>Il torneo non è ancora stato giocato</h2><p class="intro">I risultati compaiono qui dopo «npm run torneo». Intanto puoi seguire l\'allenamento dal vivo.</p>';
+    return;
+  }
   const generazioni = cerca('crescita', undefined, 'greedy');
   dove.innerHTML = `
     <h2>Da mosse a caso a una strategia</h2>

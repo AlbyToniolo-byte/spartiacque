@@ -12,13 +12,35 @@ import { esegui, finita, mosseLegali, statoIniziale, vantaggio, type Mossa } fro
 import { creaCaso, scegli } from '../src/ia/caso.ts';
 import { cerca } from '../src/ia/ricerca.ts';
 import { gradiente, NUMERO_PESI, pesiIniziali, valutaCon } from '../src/ia/rete.ts';
+import { conRicerca } from '../src/ia/avversari.ts';
 import { fileModello } from './avversario.ts';
+import { giocaCoppia, riassumi } from './partite.ts';
 
 const PROCESSI = Number(process.env.PROCESSI ?? 3);
 const LAMBDA = 0.8;
 const LOTTO = 128;
 
-interface Lezione { mosse: Mossa[]; bersagli: number[] }
+interface Lezione { mosse: Mossa[]; bersagli: number[]; deviazioni: boolean[] }
+/** Contenuto di allenamento/diretta.json, letto dalla pagina. */
+export interface Diretta {
+  gen: number;
+  ultima: number;
+  giocate: number;
+  seme: number;
+  ora: number;
+  partiteMisura: number;
+  forza: { gen: number; quota: number; da: number; a: number }[];
+  /** Una partita dell'IA contro se stessa; `gen` è la rete che l'ha giocata. */
+  campione: { gen: number; mosse: Mossa[]; aCaso: boolean[] } | null;
+}
+
+/** Scrive accanto e poi rinomina: né un'interruzione né un lettore trovano mai un file a metà. */
+function scrivi(file: URL, testo: string): void {
+  const provvisorio = new URL(`${file.href}.tmp`);
+  writeFileSync(provvisorio, testo);
+  renameSync(provvisorio, file);
+}
+
 interface Compito { pesi: number[]; semi: number[]; esplora: number; budget: number }
 
 function giocaDaSolo(valuta: (s: ReturnType<typeof statoIniziale>) => number, seme: number, esplora: number, budget: number): Lezione {
@@ -45,13 +67,15 @@ function giocaDaSolo(valuta: (s: ReturnType<typeof statoIniziale>) => number, se
     g = deviazioni[t] ? stime[t] : (1 - LAMBDA) * stime[t] + LAMBDA * -g;
     bersagli[t] = Math.max(-1, Math.min(1, g));
   }
-  return { mosse, bersagli };
+  return { mosse, bersagli, deviazioni };
 }
 
 if (process.send) {
   process.on('message', ({ pesi, semi, esplora, budget }: Compito) => {
     const valuta = valutaCon(pesi);
-    process.send!(semi.map((x) => giocaDaSolo(valuta, x, esplora, budget)));
+    const lezioni = semi.map((x) => giocaDaSolo(valuta, x, esplora, budget));
+    // Se nel frattempo il principale è stato interrotto non c'è più nessuno a cui rispondere.
+    if (process.connected) process.send!(lezioni, () => {});
   });
 } else {
   const { values: o } = parseArgs({
@@ -88,6 +112,31 @@ if (process.send) {
     writeFileSync(fileModello(gen), JSON.stringify(dati));
   };
   salvaModello();
+
+  // Ciò che mostra la pagina «Allenamento dal vivo». Non influisce sull'allenamento: la forza si misura
+  // con semi propri, su poche partite, giusto per vedere la tendenza. I numeri seri li dà il torneo.
+  const fileDiretta = new URL('diretta.json', cartella);
+  const RIVALE = 'ab:3000';
+  const COPPIE = 20;
+  const misura = (p: ArrayLike<number>) => {
+    const io = conRicerca(valutaCon(p), 1);
+    const partite = Array.from({ length: COPPIE }, (_, k) => giocaCoppia({ a: 'rete', b: RIVALE, coppie: COPPIE, seme: 77, apertura: 2 }, k, io));
+    const { quota, da, a } = riassumi(partite.flat());
+    return { quota, da, a };
+  };
+  const vecchia: Diretta | null = existsSync(fileDiretta) ? JSON.parse(readFileSync(fileDiretta, 'utf8')) : null;
+  const forza: Diretta['forza'] = vecchia?.seme === SEME ? vecchia.forza.filter((x) => x.gen <= gen) : [];
+  // Se la diretta parte a metà, i punti mancanti si misurano sulle generazioni salvate.
+  if (!forza.length)
+    for (let k = 0; k <= gen; k = k ? k * 2 : 1) {
+      const m = JSON.parse(readFileSync(fileModello(k), 'utf8'));
+      if (m.seme === SEME) forza.push({ gen: k, ...misura(m.pesi) });
+    }
+  const trasmetti = (campione: Diretta['campione']) => {
+    const dati: Diretta = { gen, ultima: ULTIMA, giocate, seme: SEME, ora: Date.now(), partiteMisura: COPPIE * 2, forza, campione };
+    scrivi(fileDiretta, JSON.stringify(dati));
+  };
+  trasmetti(vecchia?.campione ?? null);
 
   const figli = Array.from({ length: PROCESSI }, () => fork(fileURLToPath(import.meta.url)));
   const inizio = Date.now();
@@ -139,11 +188,11 @@ if (process.send) {
     }
     gen++;
     giocate += quante;
-    // Scrive accanto e poi rinomina: un'interruzione a metà non rovina il salvataggio precedente.
-    const provvisorio = new URL('provvisorio.json', cartella);
-    writeFileSync(provvisorio, JSON.stringify({ gen, passi, giocate, partite: PARTITE, ultima: ULTIMA, seme: SEME, pesi: [...pesi], m1: [...m1], m2: [...m2] }));
-    renameSync(provvisorio, fileStato);
+    scrivi(fileStato, JSON.stringify({ gen, passi, giocate, partite: PARTITE, ultima: ULTIMA, seme: SEME, pesi: [...pesi], m1: [...m1], m2: [...m2] }));
     salvaModello();
+    forza.push({ gen, ...misura(pesi) });
+    // Una sola partita per generazione, presa così com'è fra quelle appena giocate per imparare.
+    trasmetti({ gen: gen - 1, mosse: lezioni[0].mosse, aCaso: lezioni[0].deviazioni });
     const chiComincia = lezioni.filter((l) => l.mosse.length).reduce((n, l) => n + l.bersagli[0], 0) / lezioni.length;
     console.log(`gen ${gen}  gioco ${(tGioco / 1000).toFixed(1)}s  studio ${((Date.now() - t - tGioco) / 1000).toFixed(1)}s  errore ${(errore / viste).toFixed(4)}  valore iniziale ${chiComincia.toFixed(3)}  memoria ${(process.memoryUsage().rss / 1e6).toFixed(0)}MB`);
   }
