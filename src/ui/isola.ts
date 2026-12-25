@@ -46,9 +46,10 @@ function canale(s: Stato, c: number, acqua: number[]): string {
   // Il fiume si allarga con l'acqua che raccoglie, come nelle carte vere.
   const largo = (n: number) => (4 + 2.6 * Math.sqrt(n)).toFixed(1);
   const rami = entrate.map((d) =>
-    `<path class="canale ${colore}" stroke-width="${largo(acqua[VICINI[c * 6 + d]])}" d="M${p(LATI[d])} Q0 0 ${p(uscita)}"/>`);
-  if (!entrate.length) rami.push(`<circle class="sorgente ${colore}" r="7"/>`);
-  return `${rami.join('')}<path class="canale ${colore}" pathLength="1" stroke-width="${largo(acqua[c])}" d="M0 0 L${p(uscita)}"/>`;
+    `<path class="canale ${colore}" pathLength="1" stroke-width="${largo(acqua[VICINI[c * 6 + d]])}" d="M${p(LATI[d])} Q0 0 ${p(uscita)}"/>`);
+  if (!entrate.length)
+    return `<circle class="sorgente ${colore}" r="7"/><path class="canale ${colore}" pathLength="1" stroke-width="${largo(1)}" d="M0 0 L${p(uscita)}"/>`;
+  return rami.join('');
 }
 
 export interface Vista {
@@ -59,9 +60,11 @@ export interface Vista {
   consiglio?: Mossa;
   scelta?: number;
   attiva?: boolean;
+  /** Parte da inquadrare, se non serve tutta l'isola. */
+  riquadro?: string;
 }
 
-export function disegna({ stato: s, ultima, consiglio, scelta, attiva }: Vista): string {
+export function disegna({ stato: s, ultima, consiglio, scelta, attiva, riquadro = '-335 -330 670 660' }: Vista): string {
   const elenco = fiumi(s);
   const fiumeDi = Array.from({ length: CASELLE }, (_, c) => elenco.find((f) => f.caselle.includes(c)));
   const acqua = Array(CASELLE).fill(0);
@@ -83,8 +86,13 @@ export function disegna({ stato: s, ultima, consiglio, scelta, attiva }: Vista):
     const descrizione = c === MONTE ? `${nome}, monte`
       : f ? `${nome}, canale delle acque ${s.padrone[c] ? 'chiare' : 'scure'}, fiume da ${f.caselle.length}`
       : libere.has(c) ? `${nome}, libera` : `${nome}, lago`;
-    const interattiva = attiva && scelta === undefined
-      ? ` tabindex="-1" role="button" data-casella="${c}" aria-label="${descrizione}"${libere.has(c) ? '' : ' aria-disabled="true"'}` : '';
+    // Con una casella scelta, la tastiera passa alle frecce, ma il mouse può ancora toccare la vicina
+    // in cui scavare o un'altra casella libera.
+    const versoQui = mosse.find((m) => casellaDi(m) === scelta && direzioneDi(m) !== AL_MARE && VICINI[scelta * 6 + direzioneDi(m)] === c);
+    const interattiva = !attiva || c === scelta ? ''
+      : scelta === undefined ? ` tabindex="-1" role="button" data-casella="${c}" aria-label="${descrizione}"${libere.has(c) ? '' : ' aria-disabled="true"'}`
+      : versoQui !== undefined ? ` data-mossa="${versoQui}"`
+      : libere.has(c) ? ` data-casella="${c}"` : '';
     terra.push(`<g class="casella ${tipo}${c === scelta ? ' scelta' : ''}" transform="translate(${p(CENTRI[c])})"${interattiva}>` +
       `<polygon points="${esagono(1)}"/>${c === MONTE ? '<path class="cresta" d="M-26 17 L-7 -20 L3 -3 L11 -14 L27 17 Z"/><path class="neve" d="M-7 -20 L-14 -6 L-7 -10 L-2 -4 L0 -8 Z"/>' : ''}</g>`);
     if (!f) continue;
@@ -119,10 +127,10 @@ export function disegna({ stato: s, ultima, consiglio, scelta, attiva }: Vista):
 
   const lati = [-3, -2, -1, 0, 1, 2, 3].map((r) => {
     const [x, y] = verso(Math.max(-3, -3 - r), r);
-    return `<text class="riga" x="${x - APOTEMA - 34}" y="${y + 5}">${'ABCDEFG'[r + 3]}</text>`;
+    return `<text class="riga" x="${x - APOTEMA - 62}" y="${y + 5}">${'ABCDEFG'[r + 3]}</text>`;
   });
   const fondali = [1.42, 1.28, 1.15].map((k, i) => `<polygon class="fondale f${i}" points="${costa(k)}"/>`);
-  return `<svg viewBox="-392 -362 784 724" role="group" aria-label="Isola, sette righe da A a G">
+  return `<svg viewBox="${riquadro}" role="group" aria-label="Isola, sette righe da A a G">
     ${fondali.join('')}<g aria-hidden="true">${lati.join('')}</g>
     ${terra.join('')}<g class="sopra">${confini.join('')}${acque.join('')}</g><g>${segni.join('')}</g></svg>`;
 }
@@ -164,7 +172,7 @@ export function ascolta(contenitore: HTMLElement, a: Ascolto): void {
     else if (e.key === 'Escape') a.scegli(undefined);
     else if (x.dataset.mossa && /^Arrow/.test(e.key)) {
       // I petali sono in ordine orario: destra e giù girano in avanti.
-      const petali = [...contenitore.querySelectorAll<SVGGElement>('[data-mossa]')];
+      const petali = [...contenitore.querySelectorAll<SVGGElement>('.petalo')];
       const passo = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1;
       petali[(petali.indexOf(x) + passo + petali.length) % petali.length].focus();
     } else if (/^Arrow/.test(e.key)) {

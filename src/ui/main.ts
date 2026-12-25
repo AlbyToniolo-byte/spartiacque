@@ -106,7 +106,7 @@ function ridisegna(): void {
     attiva: !rivede && !pensa && !finita(s),
   });
   isola.classList.toggle('attesa', pensa);
-  const primo = isola.querySelector<SVGElement>('[data-mossa]')
+  const primo = isola.querySelector<SVGElement>('.petalo')
     ?? isola.querySelector<SVGElement>(`[data-casella="${casellaPrima ?? ultimaScelta}"]`)
     ?? isola.querySelector<SVGElement>('[data-casella]:not([aria-disabled])');
   primo?.setAttribute('tabindex', '0');
@@ -281,7 +281,7 @@ $('grafico').onclick = (e) => {
 
 const REGOLE: [string, [string, number][]][] = [
   ['A turno scavate un canale in una casella libera. L\'acqua scorre verso una casella vicina oppure, dalla costa, in mare. Il monte al centro non si scava.',
-    [['F5', 6], ['C2', 0]]],
+    [['F5', 6], ['E4', 0]]],
   ['I canali che arrivano alla stessa foce sono un solo fiume. Chi ne ha scavati di più prende tutto il fiume. In parità lo prende chi ha scavato la foce.',
     [['F5', 6], ['E5', 1], ['D6', 2], ['E3', 0], ['E4', 0]]],
   ['Un fiume ha al massimo 12 canali e l\'acqua non gira mai in tondo. Una casella senza uscite resta un lago: se le acque che contiene sono pari, non vale per nessuno.',
@@ -292,7 +292,7 @@ const REGOLE: [string, [string, number][]][] = [
 
 function preparaRegole(): void {
   $('passi').innerHTML = REGOLE.map(([testo, mosse]) =>
-    `<li>${mosse.length ? disegna({ stato: posizione(statoIniziale(), mosse) }) : ''}<p>${testo}</p></li>`).join('');
+    `<li>${mosse.length ? disegna({ stato: posizione(statoIniziale(), mosse), riquadro: '-125 -115 420 330' }) : ''}<p>${testo}</p></li>`).join('');
 }
 
 const dialogo = $<HTMLDialogElement>('regole');

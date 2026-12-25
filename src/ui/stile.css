@@ -22,7 +22,7 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; min-height: 100dvh; padding: 0 clamp(1rem, 3vw, 3rem) 2rem; }
+body { overflow-x: clip; margin: 0; min-height: 100dvh; padding: 0 clamp(1rem, 3vw, 3rem) 2rem; }
 p { margin: 0; }
 
 header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 2rem; padding: 1rem 0 0.5rem; }
@@ -39,6 +39,7 @@ button:hover:not(:disabled) { background: var(--abisso); }
 button:disabled { opacity: 0.5; cursor: default; }
 button.principale { color: var(--scura); background: var(--chiara); border-color: var(--chiara); }
 button.principale:hover { background: #fff; }
+[tabindex='-1']:focus { outline: none; }
 :focus-visible { outline: 3px solid var(--segnale); outline-offset: 3px; }
 
 #gioca { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; gap: 1rem 3rem; align-items: start; max-width: 80rem; margin: 0 auto; }
@@ -55,8 +56,8 @@ button.principale:hover { background: #fff; }
 .casella.monte polygon { fill: #a9a796; stroke: #8d8b7a; }
 .cresta { fill: #6d6a60; }
 .neve { fill: #fff; }
-.casella.libera[role] { cursor: pointer; }
-.casella.libera[role]:hover polygon, .casella.scelta polygon { fill: #b4cfa0; }
+.casella.libera[data-casella], .casella[data-mossa] { cursor: pointer; }
+.casella.libera[data-casella]:hover polygon, .casella.scelta polygon { fill: #b4cfa0; }
 .casella:focus { outline: none; }
 .casella:focus-visible polygon { stroke: var(--segnale); stroke-width: 6; }
 .sopra { pointer-events: none; }
@@ -107,10 +108,11 @@ circle.consiglio { fill: var(--segnale); stroke: none; }
 fieldset { border: 0; padding: 0; margin: 0 0 0.75rem; }
 legend { padding: 0; font-weight: 700; }
 #nuova { padding-top: 0.75rem; border-top: 1.5px solid var(--fondale-3); }
-#nuova label { display: grid; grid-template-columns: 1.3rem 1fr; column-gap: 0.4rem; align-items: center; padding: 0.2rem 0; cursor: pointer; }
-#nuova small { grid-column: 2; color: #dcebea; font-size: 0.85rem; line-height: 1.2; }
+#nuova label { display: flex; column-gap: 0.4rem; align-items: baseline; padding: 0.2rem 0; cursor: pointer; }
+#nuova span { min-width: 4.2rem; }
+#nuova small { color: #dcebea; font-size: 0.85rem; line-height: 1.2; }
 input { accent-color: var(--chiara); }
-input[type='radio'] { width: 1.05rem; height: 1.05rem; margin: 0; }
+input[type='radio'] { width: 1.05rem; height: 1.05rem; margin: 0; flex: none; translate: 0 0.15rem; }
 input[type='range'] { width: 100%; height: 1.75rem; }
 
 #grafico svg { cursor: pointer; }
@@ -160,6 +162,7 @@ dialog form { margin-top: 1rem; }
 @media (max-width: 40rem) {
   body { padding-inline: 0.75rem; }
   h1 { font-size: 2rem; }
+  .riga { display: none; }
   #passi { grid-template-columns: 1fr; }
   #passi svg { max-width: 15rem; margin-inline: auto; }
 }
