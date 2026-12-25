@@ -30,14 +30,14 @@ p { margin: 0; }
 h1, h2 { font-family: 'Berkshire Swash', Georgia, serif; }
 h1, h2, h3 { margin: 0; line-height: 1; }
 
-header { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 2rem; padding: 0.7rem 0 0.4rem; color: var(--smalto); }
+header { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; padding: 0.7rem 0 0.4rem; color: var(--smalto); }
 h1 { font-weight: 400; font-size: clamp(2.5rem, 5vw, 4.2rem); text-shadow: 0 3px 0 var(--manganese); }
 h1 a { display: flex; align-items: center; gap: 0.6rem; color: inherit; text-decoration: none; }
 h1 svg { width: 1.05em; }
 h2 { font-weight: 400; font-size: 2rem; color: var(--cobalto); }
 h3, legend { font-weight: 700; font-size: 1.15rem; }
 nav { display: flex; flex-wrap: wrap; gap: 0.25rem 0.4rem; }
-nav a, nav button { font: 700 1.05rem Overlock, sans-serif; color: var(--smalto); background: var(--cobalto-scuro); border: 0; border-radius: 0.5rem; padding: 0.6rem 0.9rem; min-height: 0; box-shadow: none; text-decoration: none; cursor: pointer; }
+nav a, nav button { font: 700 1.05rem Overlock, sans-serif; color: var(--smalto); background: var(--cobalto-scuro); border: 0; border-radius: 0.5rem; padding: 0.6rem 0.75rem; min-height: 0; box-shadow: none; text-decoration: none; cursor: pointer; }
 nav a:hover, nav button:hover:not(:disabled) { background: #0a1861; }
 nav [aria-current] { background: var(--miele); color: var(--manganese); }
 nav [aria-current]:hover { background: #ffb52e; }
@@ -171,8 +171,8 @@ svg text { font-family: inherit; }
 .nota { font-size: 0.98rem; }
 
 /* Crescita */
-#crescita { max-width: 68rem; margin: 0.5rem auto; padding: clamp(1.8rem, 4vw, 3rem); }
-#crescita h2:not(:first-child) { margin-top: 2.5rem; }
+#crescita, #strategie { max-width: 68rem; margin: 0.5rem auto; padding: clamp(1.8rem, 4vw, 3rem); }
+#crescita h2:not(:first-child), #strategie h2:not(:first-child) { margin-top: 2.5rem; }
 .intro { max-width: 62ch; margin: 0.6rem 0 1.5rem; }
 .pannelli { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1.5rem; }
 figure { margin: 0; }
@@ -183,6 +183,22 @@ figcaption { min-height: 2.7em; }
 table { border-collapse: collapse; font-variant-numeric: lining-nums tabular-nums; }
 th, td { text-align: left; padding: 0.4rem 1.75rem 0.4rem 0; border-bottom: 1.5px solid #b9c4e4; white-space: nowrap; }
 thead th { border-bottom: 3px double var(--cobalto); }
+
+/* Strategie */
+.schede { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: 1.8rem 2.2rem; }
+.scheda { display: grid; grid-template-columns: 9.5rem 1fr; gap: 1rem; align-items: start; }
+.scheda > div { display: grid; gap: 0.45rem; }
+.scheda svg { width: 100%; border-radius: 0.7rem; background: var(--velo); }
+.scheda .consiglio { stroke: #c2410c; stroke-width: 7; fill: none; }
+.scheda .riga, .scheda .fondale { display: none; }
+.misura strong { font-size: 1.35rem; font-weight: 900; color: var(--cobalto); }
+.barra { position: relative; height: 0.9rem; border-radius: 0.3rem; background: var(--velo); }
+.barra i { position: absolute; inset: 0 auto 0 0; background: var(--cobalto); border-radius: 0.3rem; }
+.barra b { position: absolute; top: calc(50% - 1.5px); height: 3px; background: var(--miele); outline: 1px solid var(--manganese); }
+.barra::after { content: ''; position: absolute; left: calc(50% - 1px); top: -0.25rem; bottom: -0.25rem; width: 2px; background: var(--manganese); }
+.aperture { display: grid; gap: 0.7rem; max-width: 40rem; }
+.aperture div:not(.barra) { display: grid; grid-template-columns: 13rem 3.2rem 1fr; align-items: center; gap: 0.6rem; }
+.sintesi { margin: 1.2rem 0; padding-left: 1.4rem; display: grid; gap: 0.6rem; max-width: 62ch; font-size: 1.12rem; }
 
 /* Regole */
 dialog { width: min(60rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 1.5rem); border: 0; padding: clamp(1.7rem, 4vw, 2.6rem) !important; }
@@ -231,6 +247,10 @@ dialog form { margin-top: 1rem; }
   .riva { max-width: 38rem; width: 100%; margin: 0 auto; }
 }
 @media (max-width: 40rem) {
+  .scheda { grid-template-columns: 1fr; }
+  .scheda > svg { max-width: 15rem; }
+  .aperture div:not(.barra) { grid-template-columns: 1fr auto; }
+  .aperture .barra { grid-column: 1 / -1; }
   nav a, nav button { padding: 0.5rem 0.65rem; font-size: 1rem; }
   .riga { display: none; }
   .riva { padding: 1.6rem 1.4rem; }

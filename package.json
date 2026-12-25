@@ -13,7 +13,8 @@
     "test": "node --test 'test/*.test.ts'",
     "equilibrio": "node scripts/equilibrio.ts",
     "allena": "node scripts/allena.ts",
-    "torneo": "node scripts/torneo.ts"
+    "torneo": "node scripts/torneo.ts",
+    "scoperte": "node scripts/scoperte.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

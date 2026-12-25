@@ -14,6 +14,7 @@ import { apriDiretta, chiudiDiretta } from './diretta.ts';
 import { accetta, coloreDi } from './intesa.ts';
 import { ascolta, disegna, nomeMossa, posizione, tabella } from './isola.ts';
 import { ANALISI, LIVELLI } from './livelli.ts';
+import { mostraStrategie } from './strategie.ts';
 import { creaTavola } from './tavola.ts';
 import type { Domanda, Risposta } from './worker.ts';
 
@@ -445,7 +446,7 @@ let dove = '';
 let controIA: { storia: Mossa[]; umano: Giocatore } = { storia, umano };
 function pagina(): void {
   const [nome, id = ''] = location.hash.split('=');
-  const scelta = ['#gioca', '#amico', '#crescita', '#diretta'].includes(nome) ? nome : '#casa';
+  const scelta = ['#gioca', '#amico', '#strategie', '#crescita', '#diretta'].includes(nome) ? nome : '#casa';
   const mostrata = scelta === '#amico' ? '#gioca' : scelta;
   for (const m of document.querySelectorAll('main')) m.hidden = `#${m.id}` !== mostrata;
   for (const a of document.querySelectorAll('nav a')) {
@@ -475,6 +476,7 @@ function pagina(): void {
     else aggiorna();
     if (!localStorage.getItem('regole-lette') && !dialogo.open) dialogo.showModal();
   }
+  if (scelta === '#strategie') mostraStrategie($('strategie'));
   if (scelta === '#crescita') mostraCrescita($('crescita'));
   if (scelta === '#diretta') apriDiretta();
   else chiudiDiretta();
