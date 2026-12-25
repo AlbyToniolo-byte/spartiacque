@@ -498,20 +498,28 @@ export function creaPlastico(contenitore: HTMLElement): Plastico {
 
   // La tela è più grande del riquadro: il piatto continua sotto la testata e il pannello invece di essere tagliato.
   const tela = { x: 0, y: 0, w: 1, h: 1 };
-  const proiettati: { el: SVGElement; punti: THREE.Vector3[] }[] = [];
+  const proiettati: { el: SVGElement; punti: THREE.Vector3[]; angolo?: number }[] = [];
   const suSchermo = (p: THREE.Vector3): Punto => {
     const q = p.clone().project(camera);
     return [((q.x + 1) / 2) * tela.w - tela.x, ((1 - q.y) / 2) * tela.h - tela.y];
   };
   function proietta(): void {
     camera.updateMatrixWorld();
-    for (const { el, punti } of proiettati) {
+    for (const { el, punti, angolo } of proiettati) {
       const q = punti.map(suSchermo);
       if (el.tagName === 'polygon') el.setAttribute('points', q.map((x) => x.map((n) => n.toFixed(1)).join()).join(' '));
       else {
-        // Freccia o lettera: il primo punto è la posizione, il secondo dice dove guarda la freccia.
         const giro = q[1] ? (Math.atan2(q[1][1] - q[0][1], q[1][0] - q[0][0]) * 180) / Math.PI : 0;
-        el.setAttribute('transform', `translate(${q[0][0].toFixed(1)} ${q[0][1].toFixed(1)}) rotate(${giro.toFixed(1)})`);
+        let [x, y] = q[0];
+        // Un cerchio in pixel evita che la prospettiva sovrapponga i comandi sul telefono.
+        // La freccia mantiene la direzione proiettata del canale.
+        if (angolo !== undefined) {
+          const a = angolo + controlli.getAzimuthalAngle();
+          const r = Math.max(44, Math.hypot(q[1][0] - x, q[1][1] - y));
+          x += r * Math.cos(a);
+          y += r * Math.sin(a);
+        }
+        el.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${giro.toFixed(1)})`);
       }
     }
   }
@@ -745,7 +753,11 @@ export function creaPlastico(contenitore: HTMLElement): Plastico {
       else if (el.dataset.d) {
         const d = Number(el.dataset.d);
         const via = d === AL_MARE ? v3(SBOCCHI[c]) : v3(LATI[d]);
-        proiettati.push({ el, punti: [centro.clone().add(via).setY(0.12), centro.clone().addScaledVector(via, 1.5).setY(0.12)] });
+        centro.y = 0.12;
+        const lato = centro.clone().add(via);
+        if (el.classList.contains('petalo'))
+          proiettati.push({ el, punti: [centro, lato], angolo: Math.atan2(via.z, via.x) });
+        else proiettati.push({ el, punti: [lato, lato.clone().add(via)] });
       } else proiettati.push({ el, punti: [centro.setX(centro.x - 2.75).setY(PIATTO)] });
     }
     proietta();
@@ -771,7 +783,7 @@ function tasti(v: Vista, mosse: number[], libere: Set<number>, consiglio?: numbe
   });
   const freccia = '<path d="M-8 0 H6 M1 -6 L7 0 L1 6"/>';
   const petali = !attiva || scelta === undefined ? [] : mosse.filter((m) => casellaDi(m) === scelta).map((m) =>
-    `<g data-c="${scelta}" data-d="${direzioneDi(m)}" class="petalo" tabindex="-1" role="button" data-mossa="${m}" aria-label="Scava ${nomeMossa(m)}"><circle class="tocco" r="24"/><circle class="disco" r="17"/>${freccia}</g>`);
+    `<g data-c="${scelta}" data-d="${direzioneDi(m)}" class="petalo" tabindex="-1" role="button" data-mossa="${m}" aria-label="Scava ${nomeMossa(m)}"><circle class="tocco" r="22"/><circle class="disco" r="17"/>${freccia}</g>`);
   const recente = v.ultima === undefined ? '' : `<polygon data-c="${casellaDi(v.ultima)}" class="recente"/>`;
   const suggerito = consiglio === undefined ? '' :
     `<polygon data-c="${casellaDi(consiglio)}" class="consiglio"/><g data-c="${casellaDi(consiglio)}" data-d="${direzioneDi(consiglio)}" class="consigliata"><circle class="disco" r="17"/>${freccia}</g>`;

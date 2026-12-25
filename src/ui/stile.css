@@ -98,6 +98,9 @@ polygon.consiglio { fill: none; stroke: #c2410c; stroke-width: 5; stroke-dasharr
 .riga { pointer-events: none; }
 .riga text { font: 700 18px Overlock, sans-serif; text-anchor: middle; fill: var(--cobalto); stroke: var(--smalto); stroke-width: 5; paint-order: stroke; }
 
+/* Le destinazioni del menu aprono pagine intere, testata compresa. */
+main, #amico { scroll-margin-top: 100dvh; }
+
 /* Pagina iniziale */
 .invito { position: relative; z-index: 1; align-self: center; display: grid; gap: 1.3rem; color: var(--smalto); font-size: 1.2rem; }
 /* Il bordo del piatto esce dalla sua colonna: il margine lo lascia respirare. */
@@ -118,7 +121,7 @@ footer { margin: 2rem auto 0; max-width: 68rem; color: var(--smalto); font-size:
 #link { width: 100%; font: 400 1rem Overlock, sans-serif; color: inherit; background: #fff; border: 2.5px solid var(--cobalto); border-radius: 0.5rem; padding: 0.55rem 0.7rem; }
 
 /* Pannello */
-.riva { position: relative; z-index: 1; display: grid; gap: 0.7rem; }
+.riva { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.55rem; }
 .punti { display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.6rem; }
 .punti p { position: relative; display: grid; justify-items: center; text-align: center; line-height: 1.1; }
 .punti p > .goccia { display: none; }
@@ -131,8 +134,8 @@ footer { margin: 2rem auto 0; max-width: 68rem; color: var(--smalto); font-size:
 .confluenza .cobalto, .goccia.cobalto { background: var(--cobalto); }
 .confluenza .miele, .goccia.miele { background: var(--miele); }
 .goccia { flex: none; width: 1rem; height: 1rem; border: 2px solid var(--manganese); border-radius: 0 50% 50% 50%; rotate: 45deg; }
-#messaggio { min-height: 2.7em; font-size: 1.1rem; font-weight: 700; }
-#anteprima { min-height: 1.35em; }
+#messaggio { font-size: 1.1rem; font-weight: 700; }
+#anteprima { min-height: 1.35em; color: var(--cobalto); }
 .azioni { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 fieldset { border: 0; padding: 0; margin: 0 0 0.7rem; min-width: 0; }
 legend { padding: 0; color: var(--cobalto); }
@@ -174,7 +177,7 @@ svg text { font-family: inherit; }
 #crescita, #strategie { max-width: 68rem; margin: 0.5rem auto; padding: clamp(1.8rem, 4vw, 3rem); }
 #crescita h2:not(:first-child), #strategie h2:not(:first-child) { margin-top: 2.5rem; }
 .intro { max-width: 62ch; margin: 0.6rem 0 1.5rem; }
-.pannelli { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1.5rem; }
+.pannelli { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1.5rem; }
 figure { margin: 0; }
 figcaption { min-height: 2.7em; }
 .pannelli svg { width: 100%; }
@@ -240,6 +243,14 @@ dialog form { margin-top: 1rem; }
 .valore.cobalto text { fill: #fff; }
 .valore.miele circle { fill: var(--miele); }
 
+@media (min-width: 62.01rem) and (max-height: 53rem) {
+  #gioca .riva { gap: 0.35rem; }
+  #gioca .riva::before { display: none; }
+  #gioca .punti strong { width: 3.2rem; font-size: 2rem; }
+  #nuova::before { margin-bottom: 0; }
+  #livelli svg { width: 2.2rem; }
+  #nuova fieldset { margin-bottom: 0.4rem; }
+}
 @media (max-width: 62rem) {
   .campo { grid-template-columns: minmax(0, 1fr); }
   .mare { position: static; }
@@ -251,10 +262,29 @@ dialog form { margin-top: 1rem; }
   .scheda > svg { max-width: 15rem; }
   .aperture div:not(.barra) { grid-template-columns: 1fr auto; }
   .aperture .barra { grid-column: 1 / -1; }
-  nav a, nav button { padding: 0.5rem 0.65rem; font-size: 1rem; }
+  header { justify-content: center; gap: 0.6rem; padding-top: 0.5rem; }
+  h1 { font-size: min(12vw, 2.5rem); }
+  nav { display: grid; width: 100%; grid-template-columns: repeat(3, 1fr); gap: 0.25rem; }
+  nav a, nav button { text-align: center; padding: 0.55rem 0; font-size: clamp(0.78rem, 4.5vw, 1rem); }
+  .invito { margin-top: 0.7rem; gap: 0.75rem; font-size: 1.05rem; }
+  .invito h2 { font-size: clamp(1.9rem, 9.5vw, 2.6rem); }
+  .invito .bottone { flex: 1 1 auto; justify-content: center; padding-inline: 0.4rem; font-size: 1rem; min-height: 2.5rem; }
+  .riva::before { display: none; }
+  .punti strong { width: 3rem; font-size: 1.8rem; }
+  .punti span { font-size: 0.88rem; }
+  #livelli label { font-size: min(4vw, 0.92rem); }
+  #livelli svg { width: min(12vw, 2.7rem); }
+  #messaggio { font-size: 1rem; }
+  #anteprima { font-size: 0.9rem; }
+  #crescita, #strategie, .lastra { padding: 1.45rem; }
+  h2 { font-size: 1.65rem; }
   .riga { display: none; }
-  .riva { padding: 1.6rem 1.4rem; }
+  .riva { padding: 1.35rem; }
   .passi { grid-template-columns: 1fr; }
+}
+@media (max-width: 22rem) {
+  #livelli { grid-template-columns: repeat(3, 1fr); }
+  #livelli label { font-size: 0.88rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
