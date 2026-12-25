@@ -1,7 +1,7 @@
-import '@fontsource/grenze-gotisch/latin-600.css';
-import '@fontsource/grenze-gotisch/latin-700.css';
-import '@fontsource/grenze/latin-400.css';
-import '@fontsource/grenze/latin-600.css';
+import '@fontsource/berkshire-swash/latin-400.css';
+import '@fontsource/overlock/latin-400.css';
+import '@fontsource/overlock/latin-700.css';
+import '@fontsource/overlock/latin-900.css';
 import './stile.css';
 import {
   finita, gioca, punteggio, statoIniziale, vantaggio, vincitore, type Giocatore, type Mossa,
@@ -165,7 +165,8 @@ function vaso(i: number): string {
   const livello = 71 - i * 11.5;
   return `<svg viewBox="0 0 60 88" aria-hidden="true"><defs><clipPath id="vaso-${i}"><path d="M14 14 Q19 20 13 27 Q17 48 12 72 Q13 80 20 82 H40 Q47 80 48 72 Q43 48 47 27 Q41 20 46 14 Z"/></clipPath></defs>
     <g clip-path="url(#vaso-${i})"><rect width="60" height="88" fill="#f6f8f5"/><path class="smalto" d="M0 ${livello} q7.5 -5 15 0 t15 0 t15 0 t15 0 V88 H0 Z"/>
-    <path d="M8 31 H52 M8 34.5 H52 M8 70 H52" stroke="#2f9c7c" stroke-width="1.6"/></g>
+    <path d="M8 31 H52 M8 34.5 H52 M8 70 H52" stroke="#2f9c7c" stroke-width="1.6"/>
+    <ellipse cx="30" cy="51" rx="13" ry="10" fill="#f6f8f5" stroke="#2e1a2e" stroke-width="1.6"/><path d="M30 44 q7 6 0 13 q-7 -7 0 -13" class="smalto"/><path d="M20 51 h3 M37 51 h3" stroke="#f2a20c" stroke-width="2.4" stroke-linecap="round"/></g>
     <path class="contorno" d="M14 14 Q19 20 13 27 Q17 48 12 72 Q13 80 20 82 H40 Q47 80 48 72 Q43 48 47 27 Q41 20 46 14 Z"/><path class="tappo" d="M12 14 Q30 19 48 14 Q46 5 30 4 Q14 5 12 14 Z"/></svg>`;
 }
 

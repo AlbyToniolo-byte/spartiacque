@@ -9,7 +9,7 @@
   --manganese: #2e1a2e;
   --smalto: #f6f8f5;
   --velo: #dfe6f7;
-  font-family: Grenze, Georgia, serif;
+  font-family: Overlock, 'Gill Sans', sans-serif;
   font-size: 118.75%;
   line-height: 1.35;
   color: var(--manganese);
@@ -24,22 +24,23 @@ body {
   background: var(--cobalto) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='116' height='116'%3E%3Cg fill='none' stroke='%232443c4' stroke-width='5'%3E%3Cpath d='M0 38A38 38 0 0 0 38 0M78 0a38 38 0 0 0 38 38M116 78a38 38 0 0 0-38 38M38 116A38 38 0 0 0 0 78'/%3E%3C/g%3E%3Cg fill='%232443c4'%3E%3Cpath d='M58 26q5 22 32 32-27 10-32 32-5-22-32-32 27-10 32-32z'/%3E%3Ccircle r='15'/%3E%3Ccircle cx='116' r='15'/%3E%3Ccircle cy='116' r='15'/%3E%3Ccircle cx='116' cy='116' r='15'/%3E%3C/g%3E%3Cpath d='M0 0h116v116' fill='none' stroke='%230f2282' stroke-width='2'/%3E%3C/svg%3E");
 }
 p { margin: 0; }
-/* Il gotico dei vasi da farmacia solo dove è grande: nei testi piccoli certe maiuscole non si leggono. */
-h1, h2, .punti strong { font-family: 'Grenze Gotisch', Grenze, serif; }
+/* Lettere da pennello solo dove sono grandi, un tondo morbido per tutto il resto. */
+h1, h2 { font-family: 'Berkshire Swash', Georgia, serif; }
 h1, h2, h3 { margin: 0; line-height: 1; }
 
 header { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 2rem; padding: 0.7rem 0 0.4rem; color: var(--smalto); }
-h1 { font-weight: 700; font-size: clamp(2.9rem, 5vw, 4.2rem); text-shadow: 0 3px 0 var(--manganese); }
-h1 a { color: inherit; text-decoration: none; }
-h2 { font-weight: 700; font-size: 2rem; color: var(--cobalto); }
-h3, legend { font-weight: 600; font-size: 1.15rem; }
+h1 { font-weight: 400; font-size: clamp(2.9rem, 5vw, 4.2rem); text-shadow: 0 3px 0 var(--manganese); }
+h1 a { display: flex; align-items: center; gap: 0.6rem; color: inherit; text-decoration: none; }
+h1 svg { width: 1.05em; }
+h2 { font-weight: 400; font-size: 2rem; color: var(--cobalto); }
+h3, legend { font-weight: 700; font-size: 1.15rem; }
 nav { display: flex; flex-wrap: wrap; gap: 0.25rem 0.4rem; }
-nav a, nav button { font: 600 1.05rem Grenze, serif; color: var(--smalto); background: var(--cobalto-scuro); border: 0; border-radius: 0.5rem; padding: 0.6rem 0.9rem; min-height: 0; box-shadow: none; text-decoration: none; cursor: pointer; }
+nav a, nav button { font: 700 1.05rem Overlock, sans-serif; color: var(--smalto); background: var(--cobalto-scuro); border: 0; border-radius: 0.5rem; padding: 0.6rem 0.9rem; min-height: 0; box-shadow: none; text-decoration: none; cursor: pointer; }
 nav a:hover, nav button:hover:not(:disabled) { background: #0a1861; }
 nav [aria-current] { background: var(--miele); color: var(--manganese); }
 nav [aria-current]:hover { background: #ffb52e; }
 
-button { font-family: inherit; font-weight: 600; font-size: 1.1rem; line-height: 1; color: var(--cobalto); background: var(--smalto); border: 2.5px solid var(--cobalto); border-radius: 0.7rem; padding: 0.5rem 1.1rem 0.6rem; min-height: 2.6rem; box-shadow: 0 3px 0 var(--cobalto); cursor: pointer; }
+button { font-family: inherit; font-weight: 700; font-size: 1.1rem; line-height: 1; color: var(--cobalto); background: var(--smalto); border: 2.5px solid var(--cobalto); border-radius: 0.7rem; padding: 0.5rem 1.1rem 0.6rem; min-height: 2.6rem; box-shadow: 0 3px 0 var(--cobalto); cursor: pointer; }
 button:hover:not(:disabled) { background: var(--velo); }
 button:active:not(:disabled) { translate: 0 3px; box-shadow: none; }
 button:disabled { opacity: 0.45; cursor: default; }
@@ -49,9 +50,15 @@ button.principale:hover:not(:disabled) { background: #ffb52e; }
 :focus-visible { outline: 3px solid var(--miele); outline-offset: 2px; }
 .maiolica :focus-visible { outline-color: #c2410c; }
 
+/* Fregio dipinto: foglie, limoni e punti, usato per dividere le parti dei pannelli. */
+.maiolica::before, #nuova::before {
+  content: ''; display: block; height: 26px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='26'%3E%3Cpath d='M0 13q18-16 36 0t36 0' fill='none' stroke='%231530a8' stroke-width='2.4'/%3E%3Cg fill='%232f9c7c'%3E%3Cpath d='M22 9q3-9 13-7-2 9-13 7M50 17q-3 9-13 7 2-9 13-7'/%3E%3C/g%3E%3Cg fill='%23f2a20c' stroke='%232e1a2e' stroke-width='1.3'%3E%3Cellipse cx='18' cy='17' rx='6' ry='4.6'/%3E%3Cellipse cx='54' cy='9' rx='6' ry='4.6'/%3E%3C/g%3E%3Cg fill='%231530a8'%3E%3Ccircle cx='3' cy='5' r='1.7'/%3E%3Ccircle cx='69' cy='21' r='1.7'/%3E%3Ccircle cx='36' cy='21' r='0'/%3E%3C/g%3E%3C/svg%3E") center / 72px 26px round;
+}
+.maiolica::before { margin-bottom: 0.6rem; }
 /* Una lastra smaltata: doppio filetto dipinto, spigoli irregolari come se fosse modellata a mano. */
 .maiolica {
-  color: var(--manganese); background: var(--smalto); padding: 1.6rem 1.6rem 1.7rem;
+  color: var(--manganese); background: var(--smalto); padding: 1.35rem 1.6rem 1.6rem;
   border-radius: 26px 20px 28px 18px / 20px 28px 18px 26px;
   box-shadow: inset 0 0 0 7px var(--smalto), inset 0 0 0 11px var(--cobalto), inset 0 0 0 14px var(--smalto), inset 0 0 0 15.5px var(--miele),
     inset 0 -6px 12px 6px rgb(21 48 168 / 0.12), 0 5px 0 #b9c4e4, 0 16px 30px rgb(8 14 60 / 0.45);
@@ -87,7 +94,7 @@ polygon.consiglio { fill: none; stroke: #c2410c; stroke-width: 5; stroke-dasharr
 .petalo:hover .disco, .petalo:focus-visible .disco { fill: var(--miele); }
 .petalo:focus-visible .disco { stroke-width: 5; }
 .riga { pointer-events: none; }
-.riga text { font: 600 18px Grenze, serif; text-anchor: middle; fill: var(--cobalto); stroke: var(--smalto); stroke-width: 5; paint-order: stroke; }
+.riga text { font: 700 18px Overlock, sans-serif; text-anchor: middle; fill: var(--cobalto); stroke: var(--smalto); stroke-width: 5; paint-order: stroke; }
 
 /* Pannello */
 .riva { position: relative; z-index: 1; display: grid; gap: 0.7rem; }
@@ -95,7 +102,7 @@ polygon.consiglio { fill: none; stroke: #c2410c; stroke-width: 5; stroke-dasharr
 .punti p { position: relative; display: grid; justify-items: center; text-align: center; line-height: 1.1; }
 .punti p > .goccia { display: none; }
 .punti span { font-size: 0.95rem; order: 2; }
-.punti strong { display: grid; place-items: center; width: 4.4rem; aspect-ratio: 1; margin-bottom: 0.35rem; padding-bottom: 0.3rem; font-size: 2.9rem; font-weight: 700; line-height: 1; border-radius: 48% 52% 50% 50% / 52% 49% 51% 48%; border: 3px solid var(--manganese); box-shadow: inset 0 0 0 4px var(--smalto), inset 0 8px 10px 3px rgb(255 255 255 / 0.35); font-variant-numeric: lining-nums; }
+.punti strong { display: grid; place-items: center; width: 4rem; aspect-ratio: 1; margin-bottom: 0.35rem; padding-bottom: 0.3rem; font-size: 2.4rem; font-weight: 900; line-height: 1; border-radius: 48% 52% 50% 50% / 52% 49% 51% 48%; border: 3px solid var(--manganese); box-shadow: inset 0 0 0 4px var(--smalto), inset 0 8px 10px 3px rgb(255 255 255 / 0.35); font-variant-numeric: lining-nums; }
 .punti p:first-child strong { color: #fff; background: var(--cobalto); }
 .punti p:nth-child(2) strong { background: var(--miele); }
 .confluenza { grid-column: 1 / -1; display: flex; height: 0.95rem; margin-top: 0.6rem; border: 2.5px solid var(--manganese); border-radius: 0.6rem; overflow: hidden; background: var(--velo); }
@@ -103,18 +110,18 @@ polygon.consiglio { fill: none; stroke: #c2410c; stroke-width: 5; stroke-dasharr
 .confluenza .cobalto, .goccia.cobalto { background: var(--cobalto); }
 .confluenza .miele, .goccia.miele { background: var(--miele); }
 .goccia { flex: none; width: 1rem; height: 1rem; border: 2px solid var(--manganese); border-radius: 0 50% 50% 50%; rotate: 45deg; }
-#messaggio { min-height: 2.7em; font-size: 1.15rem; font-weight: 600; }
+#messaggio { min-height: 2.7em; font-size: 1.1rem; font-weight: 700; }
 #anteprima { min-height: 1.35em; }
 .azioni { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 fieldset { border: 0; padding: 0; margin: 0 0 0.7rem; min-width: 0; }
 legend { padding: 0; color: var(--cobalto); }
-#nuova { padding-top: 0.7rem; border-top: 3px double var(--cobalto); }
+#nuova::before { margin-bottom: 0.5rem; }
 #livelli { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.15rem; }
 #livelli label { position: relative; display: grid; justify-items: center; padding: 0.35rem 0 0.25rem; border-radius: 0.7rem; font-size: 0.92rem; cursor: pointer; }
 #livelli input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-#livelli svg { width: 2.9rem; }
+#livelli svg { width: 2.7rem; }
 #livelli label:hover { background: var(--velo); }
-#livelli label:has(:checked) { background: var(--velo); box-shadow: inset 0 0 0 2.5px var(--cobalto); font-weight: 600; }
+#livelli label:has(:checked) { background: var(--velo); box-shadow: inset 0 0 0 2.5px var(--cobalto); font-weight: 700; }
 #livelli label:has(:focus-visible) { outline: 3px solid #c2410c; outline-offset: 1px; }
 .smalto { fill: var(--cobalto); }
 #livelli label:has(:checked) .smalto { fill: var(--miele); }
@@ -137,7 +144,7 @@ svg text { font-family: inherit; }
 .dato rect { fill: transparent; }
 .dato:hover rect { fill: var(--miele); opacity: 0.35; }
 #occasioni ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.5rem; }
-#occasioni button { display: block; min-height: 0; padding: 0; border: 0; box-shadow: none; background: none; font: 600 1rem Grenze, serif; text-align: left; text-decoration: underline; text-underline-offset: 0.2em; }
+#occasioni button { display: block; min-height: 0; padding: 0; border: 0; box-shadow: none; background: none; font: 700 1rem Overlock, sans-serif; text-align: left; text-decoration: underline; text-underline-offset: 0.2em; }
 #diretta-dati { display: grid; gap: 0.6rem; }
 #diretta-mossa { min-height: 2.7em; }
 .nota { font-size: 0.98rem; }
@@ -150,7 +157,7 @@ svg text { font-family: inherit; }
 figure { margin: 0; }
 figcaption { min-height: 2.7em; }
 .pannelli svg { width: 100%; }
-.pannelli .finale { font-weight: 600; font-size: 15px; }
+.pannelli .finale { font-weight: 700; font-size: 15px; }
 .scorri { overflow-x: auto; margin-top: 0.6rem; }
 table { border-collapse: collapse; font-variant-numeric: lining-nums tabular-nums; }
 th, td { text-align: left; padding: 0.4rem 1.75rem 0.4rem 0; border-bottom: 1.5px solid #b9c4e4; white-space: nowrap; }
@@ -161,7 +168,7 @@ dialog { width: min(60rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 1.5r
 dialog::backdrop { background: rgb(10 18 80 / 0.7); }
 #passi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem 1.6rem; margin: 1rem 0; padding: 0; list-style-position: inside; }
 #passi li:last-child { grid-column: 1 / -1; }
-#passi li::marker { font: 700 1.4rem 'Grenze Gotisch', serif; color: var(--cobalto); }
+#passi li::marker { font: 400 1.4rem 'Berkshire Swash', serif; color: var(--cobalto); }
 #passi li p { display: inline; }
 #passi svg { display: block; width: 100%; margin-bottom: 0.5rem; border-radius: 0.7rem; }
 #passi .fondale, #passi .riga { display: none; }
@@ -191,7 +198,7 @@ dialog form { margin-top: 1rem; }
 .confine.miele { stroke: #d98300; }
 .valore { pointer-events: none; }
 .valore circle { stroke: var(--manganese); stroke-width: 2; fill: #cfcad0; }
-.valore text { font: 700 19px 'Grenze Gotisch', serif; text-anchor: middle; fill: var(--manganese); }
+.valore text { font: 900 17px Overlock, sans-serif; text-anchor: middle; fill: var(--manganese); }
 .valore.cobalto circle { fill: var(--cobalto); }
 .valore.cobalto text { fill: #fff; }
 .valore.miele circle { fill: var(--miele); }

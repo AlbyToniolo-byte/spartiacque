@@ -22,8 +22,8 @@
     "vite": "^8.4.6"
   },
   "dependencies": {
-    "@fontsource/grenze": "^5.3.1",
-    "@fontsource/grenze-gotisch": "^5.3.1",
+    "@fontsource/berkshire-swash": "^5.3.1",
+    "@fontsource/overlock": "^5.3.1",
     "three": "^0.188.0"
   }
 }
