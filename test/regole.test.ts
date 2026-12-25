@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   AL_MARE, annulla, CASELLE, COORDINATE, destinazione, DIREZIONI, esegui, fiumi, finita, foce, gioca, GIOCABILI, legale,
-  MONTE, mosseLegali, PORTATA_MASSIMA, punteggio, statoIniziale, SULLA_COSTA, VICINI, vincitore, VUOTA, type Stato,
+  COMPENSO, MONTE, mosseLegali, PORTATA_MASSIMA, punteggio, statoIniziale, SULLA_COSTA, VICINI, vincitore, VUOTA, type Stato,
 } from '../src/gioco/regole.ts';
 import { creaCaso, scegli } from '../src/ia/caso.ts';
 
@@ -43,11 +43,11 @@ test('mosse vietate: monte, casella occupata, mare dall\'interno, anelli', () =>
 
 test('la maggioranza prende tutto il fiume, in parità decide la foce', () => {
   let s = gioca(statoIniziale(), mossa(3, 0, AL_MARE)); // 0 apre una foce
-  assert.deepEqual(punteggio(s), [1, 0]);
+  assert.deepEqual(punteggio(s), [1, COMPENSO]);
   s = gioca(s, mossa(2, 0, 0)); // 1 ci entra: uno pari, ma la foce è di 0
-  assert.deepEqual(punteggio(s), [2, 0]);
+  assert.deepEqual(punteggio(s), [2, COMPENSO]);
   s = gioca(s, mossa(1, 0, 0)); // 0 ha due canali su tre
-  assert.deepEqual(punteggio(s), [3, 0]);
+  assert.deepEqual(punteggio(s), [3, COMPENSO]);
   assert.equal(fiumi(s).length, 1);
   assert.equal(foce(s, casella(1, 0)), casella(3, 0));
 });
@@ -58,7 +58,7 @@ test('una casella in cui scorre tutto intorno diventa un lago e non si può più
   assert.equal(mosseLegali(s).some((m) => Math.floor(m / 7) === casella(2, -1)), false);
   assert.equal(fiumi(s).length, 1);
   assert.deepEqual(fiumi(s)[0].canali, [3, 3]);
-  assert.deepEqual(punteggio(s), [0, 0], 'lago in parità: di nessuno');
+  assert.deepEqual(punteggio(s), [0, COMPENSO], 'lago in parità: di nessuno');
 });
 
 test('un fiume non supera mai la portata massima', () => {
@@ -94,7 +94,7 @@ test('5000 partite casuali: finiscono entro 36 mosse, le mosse vietate restano v
     const [a, b] = punteggio(s);
     const lista = fiumi(s);
     const somma = (g: number) => lista.filter((f) => f.signore === g).reduce((n, f) => n + f.caselle.length, 0);
-    assert.deepEqual([a, b], [somma(0), somma(1)]);
+    assert.deepEqual([a, b], [somma(0), somma(1) + COMPENSO]);
     assert.ok(s.mosseFatte <= GIOCABILI && lista.every((f) => f.caselle.length <= PORTATA_MASSIMA));
     assert.equal(vincitore(s), a >= b ? 0 : 1);
   }

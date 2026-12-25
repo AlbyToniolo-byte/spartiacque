@@ -1,7 +1,7 @@
 // Geometria, nomi e comandi dell'isola, più il disegno piatto in SVG: serve alle figure delle regole
 // e al posto del plastico 3D nei browser senza WebGL.
 import {
-  AL_MARE, CASELLE, casellaDi, COORDINATE, DIREZIONI, direzioneDi, fiumi, gioca, GIOCABILI, MARE, MONTE, mosseLegali, punteggio,
+  AL_MARE, CASELLE, casellaDi, COMPENSO, COORDINATE, DIREZIONI, direzioneDi, fiumi, gioca, GIOCABILI, MARE, MONTE, mosseLegali, punteggio,
   VICINI, VUOTA, type Mossa, type Stato,
 } from '../gioco/regole.ts';
 
@@ -152,7 +152,7 @@ export function tabella(s: Stato, chi: [string, string]): string {
   const riga = (g: 0 | 1, nome: string, punti: number) =>
     `<p><span class="goccia ${COLORI[g]}"></span><span>${nome}, ${chi[g]}</span><strong>${punti}</strong></p>`;
   return `<div class="punti">${riga(0, 'Cobalto', a)}${riga(1, 'Miele', b)}
-    <div class="confluenza" aria-hidden="true"><i class="cobalto" style="flex-grow:${a}"></i><i style="flex-grow:${GIOCABILI - a - b}"></i><i class="miele" style="flex-grow:${b}"></i></div></div>`;
+    <div class="confluenza" aria-hidden="true"><i class="cobalto" style="flex-grow:${a}"></i><i style="flex-grow:${GIOCABILI + COMPENSO - a - b}"></i><i class="miele" style="flex-grow:${b}"></i></div></div>`;
 }
 
 /** Profilo dell'isola ingrandito, per i fondali. */

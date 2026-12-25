@@ -174,13 +174,15 @@ export function fiumi(s: Stato): Fiume[] {
   return [...perFoce.values()];
 }
 
+/** Punti di partenza di chi gioca secondo: senza, tra IA allenate chi comincia vinceva il 79% delle partite. */
+export const COMPENSO = 2;
 const conta = new Int8Array(CASELLE * 2);
-/** Punti [giocatore 0, giocatore 1]: ogni fiume vale il numero dei suoi canali. */
+/** Punti [giocatore 0, giocatore 1]: ogni fiume vale il numero dei suoi canali, più il compenso al secondo. */
 export function punteggio(s: Stato): [number, number] {
   // Vettore riusato al posto di fiumi(): questa funzione sta nel ciclo più interno della ricerca.
   conta.fill(0);
   for (let c = 0; c < CASELLE; c++) if (s.padrone[c] !== VUOTA) conta[foce(s, c) * 2 + s.padrone[c]]++;
-  const punti: [number, number] = [0, 0];
+  const punti: [number, number] = [0, COMPENSO];
   for (let f = 0; f < CASELLE; f++) {
     const a = conta[f * 2];
     const b = conta[f * 2 + 1];
@@ -192,8 +194,8 @@ export function punteggio(s: Stato): [number, number] {
 }
 
 /**
- * Vantaggio di chi deve muovere. A pari punti vince chi ha cominciato: quel mezzo punto evita le patte
- * (una partita forte su cinque) e, tra le soluzioni misurate, è quella che dà ai due le chance più vicine.
+ * Vantaggio di chi deve muovere. A pari punti vince chi ha cominciato: quel mezzo punto evita le patte.
+ * Insieme al compenso è, tra le soluzioni misurate, quella che dà ai due le chance più vicine.
  */
 export function vantaggio(s: Stato): number {
   const [a, b] = punteggio(s);

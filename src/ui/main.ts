@@ -295,7 +295,7 @@ const REGOLE: [string, [string, number][]][] = [
     [['F5', 6], ['E5', 1], ['D6', 2], ['E3', 0], ['E4', 0]]],
   ['Un fiume ha al massimo 12 canali e l\'acqua non gira mai in tondo. Una casella senza uscite resta un lago: se le acque che contiene sono pari, non vale per nessuno.',
     [['E6', 3], ['E4', 0], ['D6', 2], ['F5', 4], ['D5', 1], ['F4', 5]]],
-  ['La partita finisce quando non si può più scavare. Ogni fiume vale i suoi canali. A pari punti vince chi ha cominciato, cioè il cobalto.',
+  ['La partita finisce quando non si può più scavare. Ogni fiume vale i suoi canali. Il miele, che gioca per secondo, parte con 2 punti. A pari punti vince chi ha cominciato, cioè il cobalto.',
     []],
 ];
 

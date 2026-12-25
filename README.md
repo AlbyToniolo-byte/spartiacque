@@ -21,7 +21,7 @@ Poi apri <http://localhost:5188>.
 1. A turno si scava un canale in una casella libera e si sceglie dove scorre l'acqua: in una casella vicina oppure, dalla costa, in mare. Il monte al centro non si scava.
 2. I canali che arrivano alla stessa foce sono un solo fiume. Chi ne ha scavati di più prende **tutto** il fiume. In parità lo prende chi ha scavato la foce.
 3. Un fiume ha al massimo 12 canali e l'acqua non può girare in tondo. Una casella senza uscite resta un lago, che raccoglie ciò che ci scorre dentro. Un lago in parità non vale per nessuno.
-4. Quando non si può più scavare, ogni fiume vale i suoi canali. A pari punti vince chi ha cominciato (il cobalto).
+4. Quando non si può più scavare, ogni fiume vale i suoi canali. Chi gioca secondo (il miele) parte con 2 punti. A pari punti vince chi ha cominciato (il cobalto).
 
 La partita finisce sempre: ogni mossa occupa una casella, quindi le mosse sono al massimo 36.
 
@@ -34,6 +34,7 @@ La prima versione non aveva il limite di 12 e lasciava senza padrone i fiumi in 
 | Quasi tutto finiva in un solo fiume (1,9 per partita tra giocatori avidi e tra MCTS) e il 40-45% delle partite era patta | Limite di 12 canali e foce che decide le parità: circa 6-9 fiumi per partita |
 | Chi cominciava vinceva il 60-70% tra giocatori con ricerca | Le stesse due correzioni |
 | Tra IA allenate il 19% delle partite finiva a pari punti. Dandole al secondo, chi cominciava vinceva solo il 34% (1000 partite) | A pari punti vince chi ha cominciato |
+| Con quella sola correzione, tra due IA allenate chi cominciava vinceva il 79% (400 partite) | Chi gioca secondo parte con 2 punti; allenamento rifatto da zero |
 
 @@EQUILIBRIO@@
 
@@ -45,7 +46,7 @@ La prima versione non aveva il limite di 12 e lasciava senza padrone i fiumi in 
 | `npm run build` | Controllo dei tipi e versione da pubblicare in `dist/` |
 | `npm run equilibrio` | Rimisura l'equilibrio delle regole (circa un minuto) |
 | `npm run torneo` | Rigioca il torneo e riscrive `modelli/torneo.json` con gli stessi numeri |
-| `npm run allena -- --seme 2 --generazioni 64` | Allena da zero o riprende da `allenamento/stato-2.json` |
+| `npm run allena -- --seme 3 --generazioni 64` | Allena da zero o riprende da `allenamento/stato-3.json` |
 
 I programmi usano 3 processi. Si cambia con `PROCESSI=2 npm run torneo`: i risultati restano uguali, perché il seme dipende dalla partita e non dal processo.
 
