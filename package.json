@@ -10,7 +10,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "test": "node --test 'test/*.test.ts'",
+    "test": "node --test \"test/*.test.ts\"",
     "equilibrio": "node scripts/equilibrio.ts",
     "allena": "node scripts/allena.ts",
     "torneo": "node scripts/torneo.ts",
